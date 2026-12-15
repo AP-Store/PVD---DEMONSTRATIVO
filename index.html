@@ -2,130 +2,36 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="PDV Demo">
-  <title>PDV - DEMONSTRAÇÃO</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%230f172a'/%3E%3Ccircle cx='60' cy='60' r='42' fill='%23f59e0b' fill-opacity='0.18' stroke='%23f59e0b' stroke-width='3'/%3E%3Ctext x='60' y='67' text-anchor='middle' fill='%23f59e0b' font-family='Arial,sans-serif' font-size='20' font-weight='bold'%3EDEMO%3C/text%3E%3C/svg%3E">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #0f172a;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    #app-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #0f172a;
-    }
-    #banner-instalar {
-      display: none;
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 9999;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #f59e0b;
-      border-radius: 12px;
-      padding: 12px 14px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-    }
-    #banner-instalar.visivel { display: flex; }
-    .btn-inst {
-      background: #f59e0b;
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-fechar-inst {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDV - DEMONSTRAÇÃO | AP Store</title>
 </head>
-<body>
-  <iframe
-    id="app-frame"
-    title="PDV - DEMONSTRAÇÃO"
-    allow="clipboard-read; clipboard-write"
-  ></iframe>
-
-  <div id="banner-instalar">
-    <div style="font-size:0.82rem; line-height:1.3;">
-      <strong>Instalar PDV - DEMONSTRAÇÃO</strong><br>
-      <span style="color:#94a3b8;">Adicione o atalho na tela inicial do celular</span>
-    </div>
-    <div style="display:flex; align-items:center; gap:6px;">
-      <button id="btn-instalar-pwa" type="button" class="btn-inst">Instalar App</button>
-      <button type="button" class="btn-fechar-inst" onclick="fecharBannerInstalar()">✕</button>
-    </div>
+<body style="background:#0f172a;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center;">
+  <div style="max-width:400px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;">
+    <div style="font-size:1.1rem;font-weight:900;color:#f59e0b;margin-bottom:6px;">PDV - DEMONSTRAÇÃO</div>
+    <p style="font-size:0.92rem;font-weight:700;margin:0 0 8px;">Abrindo o ambiente de demonstração...</p>
+    <p id="msg" style="font-size:0.82rem;color:#94a3b8;line-height:1.45;margin:0 0 16px;">Aguarde alguns instantes enquanto conectamos ao sistema.</p>
+    <a id="btn-abrir" href="#" style="display:inline-block;background:#f59e0b;color:#0f172a;font-weight:800;font-size:0.86rem;padding:10px 18px;border-radius:10px;text-decoration:none;">Abrir Sistema Agora</a>
+    <div style="font-size:0.72rem;color:#64748b;margin-top:16px;">AP Store - Desenvolvimento de Sistema · WhatsApp: 83 986394999</div>
   </div>
 
   <script>
-    var URL_EXEC_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec';
+    (function() {
+      // 1. COLE AQUI A URL /exec REAL DO SEU WEB APP NO GOOGLE APPS SCRIPT:
+      var BASE_EXEC = "https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec";
 
-    function montarUrlDestino_() {
-      var params = new URLSearchParams(window.location.search || '');
-      var codigoCliente = (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
-      if (!codigoCliente) {
-        return URL_EXEC_APPS_SCRIPT;
+      var params = new URLSearchParams(window.location.search || "");
+      var cliente = (params.get("cliente") || params.get("codigo") || params.get("token") || "").trim();
+      var destino = cliente ? (BASE_EXEC + "?cliente=" + encodeURIComponent(cliente)) : BASE_EXEC;
+
+      var btn = document.getElementById("btn-abrir");
+      if (btn) btn.href = destino;
+
+      if (BASE_EXEC.indexOf("COLE_AQUI") === -1) {
+        window.location.replace(destino);
+      } else {
+        document.getElementById("msg").textContent = "Configuração pendente: informe a URL /exec do Web App no index.html.";
       }
-      var separador = URL_EXEC_APPS_SCRIPT.indexOf('?') === -1 ? '?' : '&';
-      return URL_EXEC_APPS_SCRIPT + separador + 'cliente=' + encodeURIComponent(codigoCliente);
-    }
-
-    document.getElementById('app-frame').src = montarUrlDestino_();
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function() {});
-      });
-    }
-
-    var deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', function(e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      var banner = document.getElementById('banner-instalar');
-      if (banner) banner.classList.add('visivel');
-    });
-
-    document.getElementById('btn-instalar-pwa').addEventListener('click', function() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.finally(function() {
-        deferredPrompt = null;
-        fecharBannerInstalar();
-      });
-    });
-
-    function fecharBannerInstalar() {
-      var banner = document.getElementById('banner-instalar');
-      if (banner) banner.classList.remove('visivel');
-    }
+    })();
   </script>
 </body>
 </html>
