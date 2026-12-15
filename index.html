@@ -85,10 +85,19 @@
   </div>
 
   <script>
-    // COLE AQUI A URL /exec DA IMPLANTAÇÃO DO PDV - DEMONSTRAÇÃO
     var URL_EXEC_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec';
 
-    document.getElementById('app-frame').src = URL_EXEC_APPS_SCRIPT;
+    function montarUrlDestino_() {
+      var params = new URLSearchParams(window.location.search || '');
+      var codigoCliente = (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
+      if (!codigoCliente) {
+        return URL_EXEC_APPS_SCRIPT;
+      }
+      var separador = URL_EXEC_APPS_SCRIPT.indexOf('?') === -1 ? '?' : '&';
+      return URL_EXEC_APPS_SCRIPT + separador + 'cliente=' + encodeURIComponent(codigoCliente);
+    }
+
+    document.getElementById('app-frame').src = montarUrlDestino_();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
