@@ -8,15 +8,14 @@
 <body style="background:#0f172a;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center;">
   <div style="max-width:400px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;">
     <div style="font-size:1.1rem;font-weight:900;color:#f59e0b;margin-bottom:6px;">PDV - DEMONSTRAÇÃO</div>
-    <p style="font-size:0.92rem;font-weight:700;margin:0 0 8px;">Abrindo o ambiente de demonstração...</p>
-    <p id="msg" style="font-size:0.82rem;color:#94a3b8;line-height:1.45;margin:0 0 16px;">Aguarde alguns instantes enquanto conectamos ao sistema.</p>
+    <p style="font-size:0.92rem;font-weight:700;margin:0 0 8px;">Ambiente de demonstração pronto</p>
+    <p id="msg" style="font-size:0.82rem;color:#94a3b8;line-height:1.45;margin:0 0 16px;">Clique no botão abaixo para abrir o sistema e fazer login.</p>
     <a id="btn-abrir" href="#" style="display:inline-block;background:#f59e0b;color:#0f172a;font-weight:800;font-size:0.86rem;padding:10px 18px;border-radius:10px;text-decoration:none;">Abrir Sistema Agora</a>
     <div style="font-size:0.72rem;color:#64748b;margin-top:16px;">AP Store - Desenvolvimento de Sistema · WhatsApp: 83 986394999</div>
   </div>
 
   <script>
     (function() {
-      // 1. COLE AQUI A URL /exec REAL DO SEU WEB APP NO GOOGLE APPS SCRIPT:
       var BASE_EXEC = "https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec";
 
       var params = new URLSearchParams(window.location.search || "");
@@ -24,11 +23,11 @@
       var destino = cliente ? (BASE_EXEC + "?cliente=" + encodeURIComponent(cliente)) : BASE_EXEC;
 
       var btn = document.getElementById("btn-abrir");
-      if (btn) btn.href = destino;
+      if (btn) {
+        btn.href = destino;
+      }
 
-      if (BASE_EXEC.indexOf("COLE_AQUI") === -1) {
-        window.location.replace(destino);
-      } else {
+      if (BASE_EXEC.indexOf("COLE_AQUI") !== -1) {
         document.getElementById("msg").textContent = "Configuração pendente: informe a URL /exec do Web App no index.html.";
       }
     })();
