@@ -5,7 +5,13 @@ var NOME_ABA_FIADO = 'Fiado';
 var NOME_ABA_USUARIOS = 'Usuarios';
 var NOME_ABA_ESTOQUE_MOV = 'EstoqueMov';
 var NOME_ABA_CLIENTES = 'Clientes';
+var NOME_ABA_ACESSOS_DEMO = 'AcessosDemo';
+
+var TOTAL_MESAS_SISTEMA = 20;
 var LOGO_FILE_ID = 'false';
+
+// Controle de links individuais da demonstração via ?cliente=CODIGO na aba AcessosDemo
+var CONTROLE_LINK_DEMO_ATIVO = true;
 
 // Deixe false na versão de demonstração. Mude para true quando implantar para um cliente em teste.
 var CONTROLE_TESTE_ATIVO = false;
@@ -17,8 +23,13 @@ var DIAS_TESTE_PADRAO = 7;
 
 function doGet(e) {
   garantirEstruturaPlanilha_();
-  return HtmlService.createTemplateFromFile('Index')
-    .evaluate()
+  var params = (e && e.parameter) ? e.parameter : {};
+  var codigoCliente = String(params.cliente || params.codigo || params.token || '').trim();
+
+  var tpl = HtmlService.createTemplateFromFile('Index');
+  tpl.codigoClienteUrl = codigoCliente;
+
+  return tpl.evaluate()
     .setTitle('PDV - DEMONSTRAÇÃO')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
@@ -56,7 +67,7 @@ function getSpreadsheet_() {
 function formatarNumeroMesa_(n) {
   var num = parseInt(String(n || '').replace(/\D/g, ''), 10);
   if (isNaN(num) || num < 1) num = 1;
-  if (num > 10) num = 10;
+  if (num > TOTAL_MESAS_SISTEMA) num = TOTAL_MESAS_SISTEMA;
   return num < 10 ? '0' + num : String(num);
 }
 
@@ -142,6 +153,139 @@ function adicionarDiasData_(dataObj, dias) {
 function obterHojeZeroHora_() {
   var agora = new Date();
   return new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 0, 0, 0, 0);
+}
+
+function obterOuCriarAbaAcessosDemo_() {
+  var ss = getSpreadsheet_();
+  var aba = ss.getSheetByName(NOME_ABA_ACESSOS_DEMO);
+  var cabecalhos = ['CODIGO', 'CLIENTE', 'STATUS', 'DATA_CRIACAO', 'VALIDADE', 'ULTIMO_ACESSO'];
+
+  if (!aba) {
+    aba = ss.insertSheet(NOME_ABA_ACESSOS_DEMO);
+    aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
+    aba.setFrozenRows(1);
+    return aba;
+  }
+
+  if (aba.getLastRow() === 0) {
+    aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
+    aba.setFrozenRows(1);
+  }
+
+  return aba;
+}
+
+function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
+  var codigoLimpo = String(codigoLink || '').trim();
+  var codigoNorm = normalizarTextoChave_(codigoLimpo);
+
+  if (!CONTROLE_LINK_DEMO_ATIVO) {
+    return {
+      permitido: true,
+      codigo: codigoLimpo,
+      cliente: codigoLimpo || 'Demonstração',
+      status: 'ATIVO',
+      motivo: ''
+    };
+  }
+
+  if (!codigoNorm) {
+    return {
+      permitido: false,
+      codigo: '',
+      cliente: '',
+      status: 'SEM_CODIGO',
+      motivo: 'Este link de demonstração exige um código de acesso individual (?cliente=CODIGO). Solicite seu link personalizado com a AP Store.',
+      whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
+      whatsappUrl: EMPRESA_TESTE_WHATS_URL
+    };
+  }
+
+  var aba = obterOuCriarAbaAcessosDemo_();
+  var lastRow = aba.getLastRow();
+  var hoje = obterHojeZeroHora_();
+
+  if (lastRow >= 2) {
+    var rows = aba.getRange(2, 1, lastRow - 1, 6).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var codLinha = String(rows[i][0] || '').trim();
+      if (normalizarTextoChave_(codLinha) !== codigoNorm) continue;
+
+      var nomeCli = String(rows[i][1] || '').trim() || codLinha;
+      var statusRaw = String(rows[i][2] || 'ATIVO').trim();
+      var statusNorm = normalizarTextoChave_(statusRaw);
+      var validadeData = obterDataZeroHora_(rows[i][4]);
+
+      var estaInativo = (
+        statusNorm === 'bloqueado' ||
+        statusNorm === 'cancelado' ||
+        statusNorm === 'inativo' ||
+        statusNorm === 'suspenso' ||
+        statusNorm === 'expirado' ||
+        statusNorm === 'nao' ||
+        statusNorm === 'false'
+      );
+
+      if (estaInativo) {
+        return {
+          permitido: false,
+          codigo: codLinha,
+          cliente: nomeCli,
+          status: statusRaw || 'BLOQUEADO',
+          motivo: 'Este link de demonstração foi desativado ou encerrado para ' + nomeCli + '. Fale com a AP Store para reativar ou solicitar um novo acesso.',
+          whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
+          whatsappUrl: EMPRESA_TESTE_WHATS_URL
+        };
+      }
+
+      if (validadeData && hoje.getTime() > validadeData.getTime()) {
+        return {
+          permitido: false,
+          codigo: codLinha,
+          cliente: nomeCli,
+          status: 'EXPIRADO',
+          motivo: 'O prazo deste link de demonstração venceu em ' + formatarDataBr_(validadeData) + '. Fale com a AP Store para liberar um novo período.',
+          whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
+          whatsappUrl: EMPRESA_TESTE_WHATS_URL
+        };
+      }
+
+      if (atualizarAcesso) {
+        var agora = new Date();
+        var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+        aba.getRange(i + 2, 6).setValue(Utilities.formatDate(agora, tz, 'dd/MM/yyyy HH:mm:ss'));
+      }
+
+      return {
+        permitido: true,
+        codigo: codLinha,
+        cliente: nomeCli,
+        status: statusRaw || 'ATIVO',
+        validade: validadeData ? formatarDataBr_(validadeData) : '',
+        motivo: '',
+        whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
+        whatsappUrl: EMPRESA_TESTE_WHATS_URL
+      };
+    }
+  }
+
+  return {
+    permitido: false,
+    codigo: codigoLimpo,
+    cliente: '',
+    status: 'NAO_ENCONTRADO',
+    motivo: 'Código de demonstração "' + codigoLimpo + '" não encontrado ou não liberado. Entre em contato com a AP Store pelo WhatsApp.',
+    whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
+    whatsappUrl: EMPRESA_TESTE_WHATS_URL
+  };
+}
+
+function exigirLinkDemoValido_(codigoLink, atualizarAcesso) {
+  if (!CONTROLE_LINK_DEMO_ATIVO) return;
+  var validacao = validarLinkDemonstracao(codigoLink, Boolean(atualizarAcesso));
+  if (!validacao || !validacao.permitido) {
+    throw new Error((validacao && validacao.motivo) ? validacao.motivo : 'Acesso de demonstração indisponível.');
+  }
 }
 
 function obterOuCriarAbaClientes_() {
@@ -365,6 +509,10 @@ function exigirTesteLiberado_(loginUsuario) {
 function garantirEstruturaPlanilha_() {
   var ss = getSpreadsheet_();
 
+  if (CONTROLE_LINK_DEMO_ATIVO) {
+    obterOuCriarAbaAcessosDemo_();
+  }
+
   if (CONTROLE_TESTE_ATIVO) {
     obterOuCriarAbaClientes_();
   }
@@ -373,7 +521,7 @@ function garantirEstruturaPlanilha_() {
   if (!shMesas) {
     shMesas = ss.insertSheet(NOME_ABA_MESAS);
     shMesas.appendRow(['Mesa', 'Status', 'Cliente', 'Itens', 'Total', 'AtualizadoEm']);
-    for (var i = 1; i <= 10; i++) {
+    for (var i = 1; i <= TOTAL_MESAS_SISTEMA; i++) {
       var num = i < 10 ? '0' + i : String(i);
       shMesas.appendRow([num, 'LIVRE', '', '[]', 0, '']);
     }
@@ -425,7 +573,7 @@ function alinharCabecalhoMesas_(shMesas) {
 
   if (!hasHeader) {
     shMesas.getRange(1, 1, 1, 6).setValues([['Mesa', 'Status', 'Cliente', 'Itens', 'Total', 'AtualizadoEm']]);
-    for (var i = 1; i <= 10; i++) {
+    for (var i = 1; i <= TOTAL_MESAS_SISTEMA; i++) {
       var num = i < 10 ? '0' + i : String(i);
       shMesas.getRange(i + 1, 1, 1, 6).setValues([[num, 'LIVRE', '', '[]', 0, '']]);
     }
@@ -450,17 +598,20 @@ function alinharCabecalhoMesas_(shMesas) {
     }
   }
 
-  if (lastRow < 2) return;
-
-  var dados = shMesas.getRange(2, 1, lastRow - 1, headers.length).getValues();
+  var dados = lastRow >= 2 ? shMesas.getRange(2, 1, lastRow - 1, headers.length).getValues() : [];
+  var colMesa = mapa['mesa'] !== undefined ? mapa['mesa'] : 0;
   var colStatus = mapa['status'] !== undefined ? mapa['status'] : 1;
   var colCliente = mapa['cliente'] !== undefined ? mapa['cliente'] : mapa['nomecliente'];
   var colItens = mapa['itens'] !== undefined ? mapa['itens'] : 3;
   var colTotal = mapa['total'] !== undefined ? mapa['total'] : 4;
   var colAtualizado = mapa['atualizadoem'] !== undefined ? mapa['atualizadoem'] : mapa['atualizado'];
 
+  var mesasExistentes = {};
   for (var r = 0; r < dados.length; r++) {
     var row = dados[r];
+    if (row[colMesa]) {
+      mesasExistentes[formatarNumeroMesa_(row[colMesa])] = true;
+    }
     var estadoMesa = parseEstadoMesaRaw_(row[colItens], row[colTotal]);
     var clienteLimpo = limparNomeCliente_(row[colCliente]);
 
@@ -479,7 +630,24 @@ function alinharCabecalhoMesas_(shMesas) {
     }
   }
 
-  shMesas.getRange(2, 1, dados.length, headers.length).setValues(dados);
+  if (dados.length > 0) {
+    shMesas.getRange(2, 1, dados.length, headers.length).setValues(dados);
+  }
+
+  for (var mIdx = 1; mIdx <= TOTAL_MESAS_SISTEMA; mIdx++) {
+    var numMesa = mIdx < 10 ? '0' + mIdx : String(mIdx);
+    if (!mesasExistentes[numMesa]) {
+      var novaLinha = headers.map(function(_, idx) {
+        if (idx === colMesa) return numMesa;
+        if (idx === colStatus) return 'LIVRE';
+        if (idx === colCliente) return '';
+        if (idx === colItens) return '[]';
+        if (idx === colTotal) return 0;
+        return '';
+      });
+      shMesas.appendRow(novaLinha);
+    }
+  }
 }
 
 function alinharCabecalhoProdutos_(shProd) {
@@ -623,7 +791,7 @@ function lerMesasMap_() {
   var colTotal = mapaCol['total'] !== undefined ? mapaCol['total'] : 4;
 
   var map = {};
-  for (var i = 1; i <= 10; i++) {
+  for (var i = 1; i <= TOTAL_MESAS_SISTEMA; i++) {
     var num = i < 10 ? '0' + i : String(i);
     map[num] = {
       numero: num,
@@ -786,7 +954,8 @@ function listarProdutosComEstoque_(mesasMap) {
   return lista;
 }
 
-function carregarDadosIniciais() {
+function carregarDadosIniciais(codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   var mesasMap = lerMesasMap_();
   var listaProdutos = listarProdutosComEstoque_(mesasMap);
   return {
@@ -795,8 +964,22 @@ function carregarDadosIniciais() {
   };
 }
 
-function autenticarUsuario(usuario, senha, perfilEscolhido) {
+function autenticarUsuario(usuario, senha, perfilEscolhido, codigoLink) {
   garantirEstruturaPlanilha_();
+
+  if (CONTROLE_LINK_DEMO_ATIVO) {
+    var linkVal = validarLinkDemonstracao(codigoLink, true);
+    if (!linkVal.permitido) {
+      return {
+        autorizado: false,
+        linkBloqueado: true,
+        mensagem: linkVal.motivo,
+        whatsappNumero: linkVal.whatsappNumero,
+        whatsappUrl: linkVal.whatsappUrl
+      };
+    }
+  }
+
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_USUARIOS);
   var lastRow = sh.getLastRow();
   var usrInput = String(usuario || '').trim().toLowerCase();
@@ -838,7 +1021,8 @@ function autenticarUsuario(usuario, senha, perfilEscolhido) {
   return { autorizado: false, mensagem: 'Usuario ou senha incorretos.' };
 }
 
-function atualizarClienteMesa(numeroMesa, nomeCliente, usuarioOperador) {
+function atualizarClienteMesa(numeroMesa, nomeCliente, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -854,7 +1038,8 @@ function atualizarClienteMesa(numeroMesa, nomeCliente, usuarioOperador) {
   }
 }
 
-function adicionarItemMesa(numeroMesa, produto, quantidade, nomeClienteOpcional, usuarioOperador) {
+function adicionarItemMesa(numeroMesa, produto, quantidade, nomeClienteOpcional, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -920,7 +1105,8 @@ function adicionarItemMesa(numeroMesa, produto, quantidade, nomeClienteOpcional,
   }
 }
 
-function removerItemMesa(numeroMesa, produtoId, nomeClienteOpcional, usuarioOperador, justificativa) {
+function removerItemMesa(numeroMesa, produtoId, nomeClienteOpcional, usuarioOperador, justificativa, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   var justificativaLimpa = String(justificativa || '').trim();
   if (!justificativaLimpa) {
@@ -1002,7 +1188,8 @@ function removerItemMesa(numeroMesa, produtoId, nomeClienteOpcional, usuarioOper
   }
 }
 
-function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador) {
+function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador || (dadosParcial && dadosParcial.usuarioOperador));
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -1099,7 +1286,8 @@ function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador
   }
 }
 
-function cadastrarProduto(nome, categoria, preco, estoqueInicial, estoqueMinimo, usuarioOperador) {
+function cadastrarProduto(nome, categoria, preco, estoqueInicial, estoqueMinimo, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
@@ -1131,7 +1319,8 @@ function cadastrarProduto(nome, categoria, preco, estoqueInicial, estoqueMinimo,
   return listarProdutosComEstoque_();
 }
 
-function editarProdutoSistema(dados, usuarioOperador) {
+function editarProdutoSistema(dados, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
@@ -1181,7 +1370,8 @@ function editarProdutoSistema(dados, usuarioOperador) {
   throw new Error('Produto nao encontrado.');
 }
 
-function excluirProdutoSistema(produtoId, usuarioOperador) {
+function excluirProdutoSistema(produtoId, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   garantirEstruturaPlanilha_();
   var id = String(produtoId || '').trim();
@@ -1225,7 +1415,8 @@ function excluirProdutoSistema(produtoId, usuarioOperador) {
   return listarProdutosComEstoque_();
 }
 
-function movimentarEstoque(produtoId, tipoMov, quantidade, operador, observacao) {
+function movimentarEstoque(produtoId, tipoMov, quantidade, operador, observacao, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(operador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
@@ -1342,8 +1533,9 @@ function baixarEstoqueItensVendidos_(itensVendidos, idVenda, mesaNum, operador) 
   }
 }
 
-function fecharMesaDividida(numeroMesa, dadosFechamento) {
+function fecharMesaDividida(numeroMesa, dadosFechamento, codigoLink) {
   var cfg = dadosFechamento || {};
+  exigirLinkDemoValido_(codigoLink || cfg.codigoLink, false);
   exigirTesteLiberado_(cfg.usuarioOperador);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -1533,7 +1725,8 @@ function obterFiadosAbertos() {
   return lista;
 }
 
-function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador) {
+function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_FIADO);
@@ -1734,7 +1927,8 @@ function listarUsuariosSistema() {
   return lista;
 }
 
-function salvarUsuarioSistema(dados, usuarioOperador) {
+function salvarUsuarioSistema(dados, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_USUARIOS);
@@ -1761,7 +1955,8 @@ function salvarUsuarioSistema(dados, usuarioOperador) {
   return listarUsuariosSistema();
 }
 
-function excluirUsuarioSistema(id, usuarioOperador) {
+function excluirUsuarioSistema(id, usuarioOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
   exigirTesteLiberado_(usuarioOperador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_USUARIOS);
