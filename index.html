@@ -7,7 +7,7 @@
 
   <!-- PWA / Aplicativo Instalável -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#f59e0b">
+  <meta name="theme-color" content="#0f172a">
   <link rel="icon" type="image/png" href="APStore.png">
   <link rel="apple-touch-icon" href="APStore.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,14 +22,23 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       background: #0f172a;
       color: #f8fafc;
-      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Tela de boas-vindas / acesso inicial */
+    #hub-screen {
+      width: 100%;
+      min-height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
+      overflow-y: auto;
     }
 
     .hub-card {
@@ -141,43 +150,203 @@
       text-decoration: none;
       font-weight: 700;
     }
+
+    /* Container do PDV em tela cheia ocultando a barra superior padrão do Apps Script */
+    #pdv-app-stage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0f172a;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .pdv-iframe-clip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #pdv-frame {
+      width: 100%;
+      height: calc(100vh + 56px);
+      margin-top: -56px;
+      border: none;
+      display: block;
+      background: #0f172a;
+    }
+
+    /* Botão discreto para voltar à tela inicial / trocar código sem sair do app */
+    #btn-voltar-hub {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 20;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.82);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      opacity: 0.75;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    #btn-voltar-hub:hover {
+      opacity: 1;
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    /* Modal customizado em vez de alert() nativo */
+    #custom-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .custom-modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .custom-modal-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .custom-modal-msg {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .custom-modal-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <main class="hub-card">
-    <img
-      src="APStore.png"
-      alt="AP Store - Desenvolvimento de Sistema"
-      class="hub-logo"
-    />
+  <main id="hub-screen">
+    <section class="hub-card">
+      <img
+        src="APStore.png"
+        alt="AP Store - Desenvolvimento de Sistema"
+        class="hub-logo"
+      />
 
-    <h1 class="hub-title">PDV - DEMONSTRAÇÃO</h1>
-    <div class="hub-subtitle">Ambiente de demonstração pronto</div>
-    <p class="hub-desc">Clique no botão abaixo para abrir o sistema e fazer login.</p>
+      <h1 class="hub-title">PDV - DEMONSTRAÇÃO</h1>
+      <div class="hub-subtitle">Ambiente de demonstração pronto</div>
+      <p class="hub-desc">Clique no botão abaixo para abrir o sistema em tela cheia e fazer login.</p>
 
-    <div id="badge-codigo-cliente" class="cliente-badge"></div>
+      <div id="badge-codigo-cliente" class="cliente-badge"></div>
 
-    <a id="btn-abrir-sistema" class="btn-primary" href="#">Abrir Sistema Agora</a>
-    <button id="btn-instalar-app" type="button" class="btn-install">📲 Instalar Aplicativo no Dispositivo</button>
+      <button id="btn-abrir-sistema" type="button" class="btn-primary">Abrir Sistema Agora</button>
+      <button id="btn-instalar-app" type="button" class="btn-install">📲 Instalar Aplicativo no Dispositivo</button>
 
-    <footer class="hub-footer">
-      AP Store - Desenvolvimento de Sistema · WhatsApp:
-      <a href="https://wa.me/5583986394999" target="_blank" rel="noopener noreferrer">83 986394999</a>
-    </footer>
+      <footer class="hub-footer">
+        AP Store - Desenvolvimento de Sistema · WhatsApp:
+        <a href="https://wa.me/5583986394999" target="_blank" rel="noopener noreferrer">83 986394999</a>
+      </footer>
+    </section>
   </main>
+
+  <div id="pdv-app-stage">
+    <div class="pdv-iframe-clip">
+      <iframe
+        id="pdv-frame"
+        src="about:blank"
+        allow="clipboard-read; clipboard-write; fullscreen"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+    <button id="btn-voltar-hub" type="button" title="Voltar à tela inicial">Início</button>
+  </div>
+
+  <div id="custom-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="custom-modal-box">
+      <div id="custom-modal-title" class="custom-modal-title">Aviso</div>
+      <p id="custom-modal-msg" class="custom-modal-msg"></p>
+      <button id="custom-modal-ok" type="button" class="custom-modal-btn">Entendi</button>
+    </div>
+  </div>
 
   <script>
     // COLE AQUI A URL /exec DO SEU WEB APP DO GOOGLE APPS SCRIPT
     var URL_WEBAPP_EXEC = 'https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec';
 
-    (function configurarLinkERepasse() {
+    // Ajuste em pixels caso a barra superior do Google Apps Script ocupe um pouco mais ou menos espaço (padrão: 56)
+    var ALTURA_BARRA_GOOGLE_PX = 56;
+
+    function mostrarAvisoModal(titulo, mensagem) {
+      var backdrop = document.getElementById('custom-modal-backdrop');
+      var elTitulo = document.getElementById('custom-modal-title');
+      var elMsg = document.getElementById('custom-modal-msg');
+      if (!backdrop || !elTitulo || !elMsg) return;
+      elTitulo.textContent = titulo || 'Aviso';
+      elMsg.textContent = mensagem || '';
+      backdrop.style.display = 'flex';
+    }
+
+    (function inicializarModal() {
+      var backdrop = document.getElementById('custom-modal-backdrop');
+      var btnOk = document.getElementById('custom-modal-ok');
+      if (btnOk && backdrop) {
+        btnOk.addEventListener('click', function () {
+          backdrop.style.display = 'none';
+        });
+        backdrop.addEventListener('click', function (ev) {
+          if (ev.target === backdrop) {
+            backdrop.style.display = 'none';
+          }
+        });
+      }
+    })();
+
+    (function configurarPdvTelaCheia() {
       var params = new URLSearchParams(window.location.search || '');
       var codigo = (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
 
       var badge = document.getElementById('badge-codigo-cliente');
       var btnAbrir = document.getElementById('btn-abrir-sistema');
+      var btnVoltar = document.getElementById('btn-voltar-hub');
+      var hubScreen = document.getElementById('hub-screen');
+      var appStage = document.getElementById('pdv-app-stage');
+      var frame = document.getElementById('pdv-frame');
 
-      // Salva o código no aparelho caso o usuário instale o PWA pela URL sem parâmetro
+      if (frame) {
+        frame.style.marginTop = '-' + ALTURA_BARRA_GOOGLE_PX + 'px';
+        frame.style.height = 'calc(100vh + ' + ALTURA_BARRA_GOOGLE_PX + 'px)';
+      }
+
       try {
         if (codigo) {
           localStorage.setItem('pdv_demo_codigo_cliente', codigo);
@@ -191,18 +360,52 @@
         badge.style.display = 'inline-block';
       }
 
-      var destino = URL_WEBAPP_EXEC;
-      if (destino && destino.indexOf('http') === 0) {
+      function montarUrlDestino() {
+        var destino = (URL_WEBAPP_EXEC || '').trim();
+        if (!destino || destino.indexOf('http') !== 0) {
+          return '';
+        }
         if (codigo) {
           var separador = destino.indexOf('?') === -1 ? '?' : '&';
           destino = destino + separador + 'cliente=' + encodeURIComponent(codigo);
         }
-        btnAbrir.href = destino;
-      } else {
-        btnAbrir.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          alert('Configure a variável URL_WEBAPP_EXEC no index.html do GitHub com o link /exec do Google Apps Script.');
+        return destino;
+      }
+
+      function abrirSistemaNoFrame() {
+        var urlFinal = montarUrlDestino();
+        if (!urlFinal) {
+          mostrarAvisoModal(
+            'Configuração pendente',
+            'Configure a variável URL_WEBAPP_EXEC no index.html do GitHub com o link /exec do Google Apps Script.'
+          );
+          return;
+        }
+        if (hubScreen) hubScreen.style.display = 'none';
+        if (appStage) appStage.style.display = 'block';
+        if (frame && frame.src !== urlFinal) {
+          frame.src = urlFinal;
+        }
+      }
+
+      if (btnAbrir) {
+        btnAbrir.addEventListener('click', abrirSistemaNoFrame);
+      }
+
+      if (btnVoltar) {
+        btnVoltar.addEventListener('click', function () {
+          if (appStage) appStage.style.display = 'none';
+          if (hubScreen) hubScreen.style.display = 'flex';
         });
+      }
+
+      // Se o app foi aberto já instalado (standalone) e tem código salvo ou URL válida, pode abrir direto
+      var isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (isStandalone && montarUrlDestino() && codigo) {
+        abrirSistemaNoFrame();
       }
     })();
 
@@ -231,7 +434,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=1').catch(function (err) {
+        navigator.serviceWorker.register('./sw.js?v=2').catch(function (err) {
           console.warn('Falha ao registrar Service Worker:', err);
         });
       });
