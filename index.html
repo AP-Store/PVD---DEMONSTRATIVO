@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>PDV - DEMONSTRAÇÃO | AP Store</title>
 
   <!-- PWA / Aplicativo Instalável -->
@@ -25,6 +25,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100dvh;
       background: #0f172a;
       color: #f8fafc;
       overflow: hidden;
@@ -33,7 +34,7 @@
     /* Tela de boas-vindas / acesso inicial */
     #hub-screen {
       width: 100%;
-      min-height: 100%;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -151,16 +152,18 @@
       font-weight: 700;
     }
 
-    /* Container do PDV em tela cheia ocultando a barra superior padrão do Apps Script */
+    /* Container do PDV em tela cheia adaptado para mobile e desktop */
     #pdv-app-stage {
       display: none;
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100dvh;
       background: #0f172a;
       overflow: hidden;
       z-index: 10;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     .pdv-iframe-clip {
@@ -172,8 +175,7 @@
 
     #pdv-frame {
       width: 100%;
-      height: calc(100vh + 56px);
-      margin-top: -56px;
+      height: 100%;
       border: none;
       display: block;
       background: #0f172a;
@@ -183,7 +185,7 @@
     #btn-voltar-hub {
       position: fixed;
       right: 12px;
-      bottom: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       z-index: 20;
       padding: 7px 11px;
       border-radius: 999px;
@@ -303,8 +305,9 @@
     // COLE AQUI A URL /exec DO SEU WEB APP DO GOOGLE APPS SCRIPT
     var URL_WEBAPP_EXEC = 'https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec';
 
-    // Ajuste em pixels caso a barra superior do Google Apps Script ocupe um pouco mais ou menos espaço (padrão: 56)
-    var ALTURA_BARRA_GOOGLE_PX = 56;
+    // Compensação de topo responsiva: menor no desktop e calibrada para o celular sem cortar o cartão
+    var COMPENSACAO_TOPO_DESKTOP_PX = 22;
+    var COMPENSACAO_TOPO_MOBILE_PX = 28;
 
     function mostrarAvisoModal(titulo, mensagem) {
       var backdrop = document.getElementById('custom-modal-backdrop');
@@ -314,6 +317,15 @@
       elTitulo.textContent = titulo || 'Aviso';
       elMsg.textContent = mensagem || '';
       backdrop.style.display = 'flex';
+    }
+
+    function aplicarDimensoesFrame() {
+      var frame = document.getElementById('pdv-frame');
+      if (!frame) return;
+      var isDesktop = window.innerWidth >= 768;
+      var offsetPx = isDesktop ? COMPENSACAO_TOPO_DESKTOP_PX : COMPENSACAO_TOPO_MOBILE_PX;
+      frame.style.marginTop = '-' + offsetPx + 'px';
+      frame.style.height = 'calc(100% + ' + offsetPx + 'px)';
     }
 
     (function inicializarModal() {
@@ -342,10 +354,8 @@
       var appStage = document.getElementById('pdv-app-stage');
       var frame = document.getElementById('pdv-frame');
 
-      if (frame) {
-        frame.style.marginTop = '-' + ALTURA_BARRA_GOOGLE_PX + 'px';
-        frame.style.height = 'calc(100vh + ' + ALTURA_BARRA_GOOGLE_PX + 'px)';
-      }
+      aplicarDimensoesFrame();
+      window.addEventListener('resize', aplicarDimensoesFrame);
 
       try {
         if (codigo) {
@@ -381,6 +391,7 @@
           );
           return;
         }
+        aplicarDimensoesFrame();
         if (hubScreen) hubScreen.style.display = 'none';
         if (appStage) appStage.style.display = 'block';
         if (frame && frame.src !== urlFinal) {
@@ -399,7 +410,6 @@
         });
       }
 
-      // Se o app foi aberto já instalado (standalone) e tem código salvo ou URL válida, pode abrir direto
       var isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
@@ -434,7 +444,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2').catch(function (err) {
+        navigator.serviceWorker.register('./sw.js?v=3').catch(function (err) {
           console.warn('Falha ao registrar Service Worker:', err);
         });
       });
