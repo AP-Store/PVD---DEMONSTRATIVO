@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PDV - DEMONSTRAÇÃO | AP Store</title>
 
   <!-- PWA / Aplicativo Instalável -->
@@ -152,7 +152,7 @@
       font-weight: 700;
     }
 
-    /* Container do PDV em tela cheia adaptado para mobile e desktop */
+    /* Container do PDV em tela cheia sem padding de safe-area que empurra ou recorta no mobile */
     #pdv-app-stage {
       display: none;
       position: fixed;
@@ -162,8 +162,6 @@
       background: #0f172a;
       overflow: hidden;
       z-index: 10;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     .pdv-iframe-clip {
@@ -185,7 +183,7 @@
     #btn-voltar-hub {
       position: fixed;
       right: 12px;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      bottom: 12px;
       z-index: 20;
       padding: 7px 11px;
       border-radius: 999px;
@@ -305,9 +303,9 @@
     // COLE AQUI A URL /exec DO SEU WEB APP DO GOOGLE APPS SCRIPT
     var URL_WEBAPP_EXEC = 'https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec';
 
-    // Compensação de topo responsiva: menor no desktop e calibrada para o celular sem cortar o cartão
+    // Compensação de topo ajustada para não cortar no celular nem puxar demais no desktop
     var COMPENSACAO_TOPO_DESKTOP_PX = 4;
-    var COMPENSACAO_TOPO_MOBILE_PX = 10;
+    var COMPENSACAO_TOPO_MOBILE_PX = 0;
 
     function mostrarAvisoModal(titulo, mensagem) {
       var backdrop = document.getElementById('custom-modal-backdrop');
@@ -444,7 +442,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=3').catch(function (err) {
+        navigator.serviceWorker.register('./sw.js?v=7').catch(function (err) {
           console.warn('Falha ao registrar Service Worker:', err);
         });
       });
