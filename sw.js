@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdv-demo-pwa-v6';
+const CACHE_NAME = 'pdv-demo-pwa-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
