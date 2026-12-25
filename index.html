@@ -3,18 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PDV - DEMONSTRAÇÃO | AP Store</title>
-
-  <!-- PWA / Aplicativo Instalável -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="icon" type="image/png" href="APStore.png">
-  <link rel="apple-touch-icon" href="APStore.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="PDV Demo">
-
+  <title>PDV - DEMONSTRAÇÃO</title>
   <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-2: #0b1220;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --red: #ef4444;
+      --orange: #fb923c;
+      --blue: #38bdf8;
+    }
+
+    body.modo-dia {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -22,431 +36,4150 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      min-height: 100dvh;
-      background: #0f172a;
-      color: #f8fafc;
-      overflow: hidden;
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 14px;
+      transition: background 0.2s, color 0.2s;
     }
 
-    /* Tela de boas-vindas / acesso inicial */
-    #hub-screen {
-      width: 100%;
-      min-height: 100dvh;
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 18px;
-      overflow-y: auto;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
 
-    .hub-card {
-      width: 100%;
-      max-width: 480px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 20px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.55);
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .hub-logo {
-      width: 112px;
-      height: 112px;
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
       object-fit: cover;
-      border-radius: 18px;
-      border: 2px solid #f59e0b;
-      margin: 0 auto 16px;
-      display: block;
-      background: #0f172a;
+      border: 1px solid var(--border);
+      background: #0b1220;
     }
 
-    .hub-title {
-      font-size: 1.38rem;
-      font-weight: 900;
-      color: #f59e0b;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
-    }
-
-    .hub-subtitle {
+    .brand-title {
       font-size: 1.05rem;
       font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 8px;
+      letter-spacing: 0.3px;
     }
 
-    .hub-desc {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      line-height: 1.45;
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-perfil {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-caixa {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .badge-caixa.aberto {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-caixa.fechado {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .login-box {
+      max-width: 430px;
+      margin: 24px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .login-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
       margin-bottom: 18px;
     }
 
-    .cliente-badge {
-      display: none;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fbbf24;
-      font-size: 0.8rem;
-      font-weight: 800;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 16px;
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      margin-bottom: 10px;
+      background: #0b1220;
     }
 
-    .btn-primary {
-      display: block;
-      width: 100%;
-      padding: 14px 18px;
-      border-radius: 12px;
-      border: none;
-      background: #f59e0b;
-      color: #0f172a;
-      font-size: 0.98rem;
+    .login-brand-name {
+      font-size: 1.05rem;
       font-weight: 900;
-      text-decoration: none;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .perfil-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .perfil-pill-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s, background 0.15s;
     }
 
-    .btn-primary:hover {
-      background: #fbbf24;
-      transform: translateY(-1px);
+    .perfil-pill-btn.active {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: var(--gold);
     }
 
-    .btn-install {
-      display: none;
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .form-control {
       width: 100%;
-      margin-top: 10px;
-      padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.86rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
-    }
-
-    .btn-install:hover {
-      border-color: #f59e0b;
-      color: #fbbf24;
-    }
-
-    .hub-footer {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid #334155;
-      font-size: 0.76rem;
-      color: #94a3b8;
-      line-height: 1.4;
-    }
-
-    .hub-footer a {
-      color: #fbbf24;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    /* Container do PDV em tela cheia sem padding de safe-area que empurra ou recorta no mobile */
-    #pdv-app-stage {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      background: #0f172a;
-      overflow: hidden;
-      z-index: 10;
-    }
-
-    .pdv-iframe-clip {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    #pdv-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #0f172a;
-    }
-
-    /* Botão discreto para voltar à tela inicial / trocar código sem sair do app */
-    #btn-voltar-hub {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      z-index: 20;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(15, 23, 42, 0.82);
-      color: #e2e8f0;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      opacity: 0.75;
-      transition: opacity 0.15s, border-color 0.15s;
-    }
-
-    #btn-voltar-hub:hover {
-      opacity: 1;
-      border-color: #f59e0b;
-      color: #fbbf24;
-    }
-
-    /* Modal customizado em vez de alert() nativo */
-    #custom-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(2, 6, 23, 0.75);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      gap: 6px;
+      text-decoration: none;
     }
 
-    .custom-modal-box {
-      width: 100%;
-      max-width: 380px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 16px;
-      padding: 22px 18px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    .btn-sm {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 0.78rem;
     }
 
-    .custom-modal-title {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #fbbf24;
+    .btn-gold {
+      background: var(--gold);
+      color: #0f172a;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-sec {
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .menu-icon {
+      font-size: 1.6rem;
       margin-bottom: 8px;
     }
 
-    .custom-modal-msg {
-      font-size: 0.86rem;
-      color: #e2e8f0;
-      line-height: 1.45;
-      margin-bottom: 16px;
+    .menu-titulo {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
     }
 
-    .custom-modal-btn {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: none;
-      background: #f59e0b;
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 0.88rem;
+    .menu-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .instrucao-bloco {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .instrucao-titulo {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .instrucao-lista {
+      padding-left: 18px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .instrucao-lista li {
+      margin-bottom: 4px;
+    }
+
+    .mesas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .mesa-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
       cursor: pointer;
+    }
+
+    .mesa-card.livre {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .mesa-card.ocupada {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .mesa-num {
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .mesa-info-linha {
+      font-size: 0.74rem;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mesa-cliente-tag {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .mesa-atendente-tag {
+      color: var(--text-muted);
+    }
+
+    .mesa-status {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+    }
+
+    .mesa-total {
+      margin-top: 8px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .mesa-sub-parcial {
+      font-size: 0.72rem;
+      color: var(--green);
+      margin-top: 2px;
+    }
+
+    .comanda-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-nome {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .item-detalhe {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .item-sub {
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .btn-rem {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .resumo-parciais-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+
+    .resumo-parciais-linha {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .resumo-parciais-lista {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .total-comanda-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .total-comanda-valor {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .fiado-card, .estoque-card, .relatorio-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .estoque-card.critico {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .relatorio-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card-2);
+    }
+
+    .fiado-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .fiado-cliente {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .fiado-meta, .fiado-itens {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .fiado-obs-tag {
+      font-size: 0.76rem;
+      color: var(--orange);
+      margin-top: 3px;
+    }
+
+    .fiado-valor {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+
+    .fiado-acoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge-status {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .badge-critico, .badge-aberto {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--red);
+    }
+
+    .badge-pago {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--green);
+    }
+
+    .pg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pg-btn {
+      padding: 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pg-btn.active {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: var(--gold);
+    }
+
+    .linha-pagamento-cliente {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .btn-mini-rem {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fiado-linha-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .fiado-linha-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .pix-box {
+      display: none !important;
+      background: var(--bg-card-2);
+      border: 1px dashed var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .pix-payload {
+      font-family: monospace;
+      font-size: 0.72rem;
+      word-break: break-all;
+      background: var(--bg-main);
+      padding: 8px;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+
+    .recibo-pre {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.modal-caixa {
+      z-index: 960;
+    }
+
+    .modal-overlay.modal-topo {
+      z-index: 1080;
+      background: rgba(2, 6, 23, 0.84);
+    }
+
+    .modal-overlay.modal-bloqueio {
+      z-index: 1300;
+      background: rgba(2, 6, 23, 0.92);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-box.tipo-erro {
+      border-color: var(--red);
+    }
+
+    .modal-box.tipo-sucesso {
+      border-color: var(--green);
+    }
+
+    .modal-box.tipo-alerta, .modal-box.urgente-2 {
+      border-color: var(--gold);
+    }
+
+    .modal-box.urgente-1 {
+      border-color: var(--red);
+    }
+
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: girar 0.8s linear infinite;
+    }
+
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+
+    .credito-rodape {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
-  <main id="hub-screen">
-    <section class="hub-card">
-      <img
-        src="APStore.png"
-        alt="AP Store - Desenvolvimento de Sistema"
-        class="hub-logo"
-      />
-
-      <h1 class="hub-title">PDV - DEMONSTRAÇÃO</h1>
-      <div class="hub-subtitle">Ambiente de demonstração pronto</div>
-      <p class="hub-desc">Clique no botão abaixo para abrir o sistema em tela cheia e fazer login.</p>
-
-      <div id="badge-codigo-cliente" class="cliente-badge"></div>
-
-      <button id="btn-abrir-sistema" type="button" class="btn-primary">Abrir Sistema Agora</button>
-      <button id="btn-instalar-app" type="button" class="btn-install">📲 Instalar Aplicativo no Dispositivo</button>
-
-      <footer class="hub-footer">
-        AP Store - Desenvolvimento de Sistema · WhatsApp:
-        <a href="https://wa.me/5583986394999" target="_blank" rel="noopener noreferrer">83 986394999</a>
-      </footer>
-    </section>
-  </main>
-
-  <div id="pdv-app-stage">
-    <div class="pdv-iframe-clip">
-      <iframe
-        id="pdv-frame"
-        src="about:blank"
-        allow="clipboard-read; clipboard-write; fullscreen"
-        referrerpolicy="no-referrer-when-downgrade"
-      ></iframe>
-    </div>
-    <button id="btn-voltar-hub" type="button" title="Voltar à tela inicial">Início</button>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-text">Carregando...</div>
   </div>
 
-  <div id="custom-modal-backdrop" role="dialog" aria-modal="true">
-    <div class="custom-modal-box">
-      <div id="custom-modal-title" class="custom-modal-title">Aviso</div>
-      <p id="custom-modal-msg" class="custom-modal-msg"></p>
-      <button id="custom-modal-ok" type="button" class="custom-modal-btn">Entendi</button>
+  <div class="container">
+    <header class="top-header">
+      <div class="brand-box">
+        <img id="header-logo-img" class="brand-logo" alt="Logo PDV - DEMONSTRAÇÃO">
+        <div>
+          <div class="brand-title">PDV - DEMONSTRAÇÃO</div>
+          <div id="header-subtitulo" class="brand-sub">Ambiente demonstrativo de mesas, caixa e gestao</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="badge-perfil-atual" class="badge-perfil" style="display:none;"></span>
+        <span id="badge-status-caixa" class="badge-caixa fechado" style="display:none;" onclick="abrirModalCaixaAcao()">Caixa Fechado</span>
+        <button id="btn-modo-noturno" type="button" class="btn btn-sec btn-sm" onclick="alternarModoNoturno()">☀️ Modo Dia</button>
+        <button id="btn-voltar-menu" type="button" class="btn btn-sec btn-sm" style="display:none;" onclick="irParaInicio()">Menu</button>
+        <button id="btn-sair-sessao" type="button" class="btn btn-red btn-sm" style="display:none;" onclick="sairSessao()">Sair</button>
+      </div>
+    </header>
+
+    <section id="screen-login" class="screen active">
+      <div class="login-box">
+        <div class="login-logo-wrap">
+          <img id="login-logo-img" class="login-logo" alt="Logo PDV - DEMONSTRAÇÃO">
+          <div class="login-brand-name">PDV - DEMONSTRAÇÃO</div>
+          <h2 style="font-size:1.15rem; font-weight:900;">Entrar no PDV</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Selecione um perfil rapido ou informe suas credenciais</p>
+        </div>
+
+        <div id="login-perfil-pills" class="perfil-pills">
+          <button type="button" class="perfil-pill-btn active" onclick="selecionarPerfilLogin('TODOS', '', this)">Todos</button>
+          <button type="button" class="perfil-pill-btn" onclick="selecionarPerfilLogin('ADM', 'admin', this)">ADM</button>
+          <button type="button" class="perfil-pill-btn" onclick="selecionarPerfilLogin('CAIXA', 'caixa', this)">Caixa</button>
+          <button type="button" class="perfil-pill-btn" onclick="selecionarPerfilLogin('ATENDENTE', 'atendente', this)">Atend.</button>
+        </div>
+
+        <div class="form-group">
+          <label for="login-usuario">Usuario</label>
+          <input id="login-usuario" type="text" class="form-control" placeholder="Ex: admin, caixa ou atendente">
+        </div>
+        <div class="form-group">
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" type="password" class="form-control" placeholder="Digite sua senha">
+        </div>
+        <button type="button" class="btn btn-gold" onclick="realizarLogin()">Acessar Sistema</button>
+        <div id="credito-login" class="credito-rodape"></div>
+      </div>
+    </section>
+
+    <section id="screen-menu" class="screen">
+      <div class="menu-grid">
+        <div class="menu-card" onclick="irParaTela('mesas')">
+          <div class="menu-icon">🍽️</div>
+          <div class="menu-titulo">Mesas e Comandas</div>
+          <div class="menu-desc">Lancar itens, gerenciar clientes, parciais e fechar mesas</div>
+        </div>
+        <div id="card-menu-fiado" class="menu-card" onclick="irParaTela('fiado')">
+          <div class="menu-icon">📒</div>
+          <div class="menu-titulo">Controle de Fiado</div>
+          <div class="menu-desc">Consultar clientes em aberto, abater ou quitar</div>
+        </div>
+        <div id="card-menu-estoque" class="menu-card" onclick="irParaTela('estoque')">
+          <div class="menu-icon">📦</div>
+          <div class="menu-titulo">Estoque</div>
+          <div class="menu-desc">Acompanhar saldo fisico, disponivel e reposicoes</div>
+        </div>
+        <div id="card-menu-produtos" class="menu-card" onclick="irParaTela('produtos')">
+          <div class="menu-icon">🏷️</div>
+          <div class="menu-titulo">Novo Produto</div>
+          <div class="menu-desc">Cadastrar itens no cardapio e estoque inicial</div>
+        </div>
+        <div id="card-menu-caixa" class="menu-card" onclick="irParaTela('caixa')">
+          <div class="menu-icon">💰</div>
+          <div class="menu-titulo">Caixa do Dia</div>
+          <div class="menu-desc">Abrir/fechar turno e ver resumo por forma de pagamento</div>
+        </div>
+        <div id="card-menu-relatorio" class="menu-card" onclick="irParaTela('relatorio')">
+          <div class="menu-icon">📊</div>
+          <div class="menu-titulo">Relatorios</div>
+          <div class="menu-desc">Filtrar vendas, lancamentos de caixa e fiados</div>
+        </div>
+        <div id="card-menu-usuarios" class="menu-card" onclick="irParaTela('usuarios')">
+          <div class="menu-icon">👥</div>
+          <div class="menu-titulo">Usuarios</div>
+          <div class="menu-desc">Gerenciar acessos e perfis do sistema</div>
+        </div>
+        <div class="menu-card" onclick="irParaTela('instrucoes')">
+          <div class="menu-icon">📘</div>
+          <div class="menu-titulo">Instrucoes de Uso</div>
+          <div class="menu-desc">Guia rapido para operar mesas, caixa, fiado e estoque</div>
+        </div>
+      </div>
+      <div id="credito-menu" class="credito-rodape"></div>
+    </section>
+
+    <section id="screen-instrucoes" class="screen">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:900;">Instrucoes de Uso do PDV</h3>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">PDV - DEMONSTRAÇÃO · Guia operacional rapido</div>
+          </div>
+          <button type="button" class="btn btn-sec btn-sm" onclick="irParaInicio()">Voltar ao Menu</button>
+        </div>
+
+        <div class="instrucao-bloco">
+          <div class="instrucao-titulo">1. Acesso e Perfis</div>
+          <ul class="instrucao-lista">
+            <li>Na tela inicial, toque em um atalho (<strong>Todos</strong>, <strong>ADM</strong>, <strong>Caixa</strong> ou <strong>Atend.</strong>) ou informe usuario e senha cadastrados na aba <strong>Usuarios</strong>.</li>
+            <li><strong>Atendente</strong> lanca itens em mesas, vincula cliente e consulta o <strong>Estoque</strong>.</li>
+            <li><strong>Caixa</strong> acessa tambem <strong>Controle de Fiado</strong>, <strong>Novo Produto</strong>, <strong>Caixa do Dia</strong> e <strong>Relatorios</strong>.</li>
+            <li><strong>ADM</strong> tem acesso completo, incluindo <strong>Usuarios</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="instrucao-bloco">
+          <div class="instrucao-titulo">2. Mesas, Comandas e Remocao com Justificativa</div>
+          <ul class="instrucao-lista">
+            <li>Toque em uma mesa (<strong>01 a 20</strong>), preencha o nome do cliente (opcional), escolha o produto e a quantidade e toque em <strong>+ Lançar</strong>.</li>
+            <li>O sistema respeita o saldo disponivel do estoque (descontando o que ja esta reservado nas mesas abertas).</li>
+            <li>Para remover um item da comanda, toque em <strong>X</strong>, digite a <strong>justificativa obrigatoria</strong> e confirme.</li>
+          </ul>
+        </div>
+
+        <div class="instrucao-bloco">
+          <div class="instrucao-titulo">3. Abertura de Caixa, Parcial e Fechamento de Mesa</div>
+          <ul class="instrucao-lista">
+            <li>Perfis <strong>CAIXA</strong> e <strong>ADM</strong> devem abrir o caixa (informando fundo inicial) antes de lançar pagamentos parciais, fechar mesas ou abater fiados.</li>
+            <li>Use <strong>Pagamento Parcial</strong> quando uma pessoa da mesa pagar a sua parte antes do encerramento; o valor entra no caixa e o saldo restante fica atualizado na comanda.</li>
+            <li>Use <strong>Fechar Mesa / Receber</strong> para dividir o saldo restante entre <strong>Pix</strong>, <strong>Dinheiro</strong> (com calculo de troco), <strong>Cartão</strong> ou <strong>Fiado</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="instrucao-bloco">
+          <div class="instrucao-titulo">4. Produtos, Estoque, Fiado e Relatorios</div>
+          <ul class="instrucao-lista">
+            <li>Em <strong>Novo Produto</strong>, cadastre nome, categoria, preco de venda, estoque inicial e estoque minimo.</li>
+            <li>Em <strong>Estoque</strong>, voce pode <strong>Repor / Ajustar</strong> saldo, <strong>Editar</strong> dados do produto ou <strong>Excluir</strong> itens sem lancamento em mesa aberta.</li>
+            <li>Em <strong>Controle de Fiado</strong>, filtre por cliente, mesa ou observacao e clique em <strong>Abater Parte</strong> ou <strong>Quitar Tudo</strong>.</li>
+            <li>Em <strong>Caixa do Dia</strong> e <strong>Relatorios</strong>, acompanhe entradas por forma de pagamento, fiados em aberto e filtros por data.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-mesas" class="screen">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+          <h3 style="font-size:1rem; font-weight:800;">Mesas (01 a 20)</h3>
+          <button type="button" class="btn btn-sec btn-sm" onclick="recarregarTudo()">Atualizar Mesas</button>
+        </div>
+        <div id="grid-mesas" class="mesas-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-comanda" class="screen">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 id="titulo-mesa-atual" style="font-size:1.1rem; font-weight:900;">Mesa 01</h3>
+            <div id="comanda-atendente-fixo" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+          </div>
+          <button type="button" class="btn btn-sec btn-sm" onclick="irParaTela('mesas')">Voltar as Mesas</button>
+        </div>
+
+        <div class="row-2" style="grid-template-columns: 1fr auto; align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="input-cliente-mesa">Cliente da Mesa</label>
+            <input id="input-cliente-mesa" type="text" class="form-control" placeholder="Nome do cliente (opcional)">
+          </div>
+          <button type="button" class="btn btn-sec" style="width:auto;" onclick="salvarClienteDaMesa()">Salvar Cliente</button>
+        </div>
+
+        <div class="row-2" style="grid-template-columns: 2fr 0.8fr auto; align-items:end; margin-top:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="select-produto">Produto</label>
+            <select id="select-produto" class="form-control"></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="input-qtd">Qtd</label>
+            <input id="input-qtd" type="number" class="form-control" min="1" value="1">
+          </div>
+          <button type="button" class="btn btn-gold" style="width:auto;" onclick="adicionarItemNaMesa()">+ Lançar</button>
+        </div>
+
+        <div id="lista-itens-comanda" style="margin-top:14px;"></div>
+        <div id="resumo-parciais-comanda" class="resumo-parciais-box" style="display:none;"></div>
+
+        <div class="total-comanda-box">
+          <strong id="label-total-comanda" style="font-size:0.88rem;">TOTAL A PAGAR NA MESA</strong>
+          <div id="comanda-total" class="total-comanda-valor">R$ 0,00</div>
+        </div>
+
+        <div class="row-2" style="margin-top:14px; margin-bottom:0;">
+          <button id="btn-pagamento-parcial" type="button" class="btn btn-sec" onclick="abrirModalPagamentoParcial()">Pagamento Parcial</button>
+          <button id="btn-abrir-fechamento" type="button" class="btn btn-green" onclick="abrirModalFecharMesa()">Fechar Mesa / Receber</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-fiado" class="screen">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Total em Aberto</div>
+            <div id="fiado-total-aberto" style="font-size:1.3rem; font-weight:900; color:var(--orange);">R$ 0,00</div>
+          </div>
+          <button type="button" class="btn btn-sec btn-sm" onclick="carregarFiados()">Atualizar Fiados</button>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <input id="busca-fiado" type="text" class="form-control" placeholder="Buscar por cliente, mesa ou observacao..." oninput="renderizarFiados()">
+        </div>
+      </div>
+      <div id="lista-fiados"></div>
+    </section>
+
+    <section id="screen-estoque" class="screen">
+      <div class="card-box">
+        <div class="row-2" style="margin-bottom:12px;">
+          <div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Itens Cadastrados</div>
+            <div id="est-total-itens" style="font-size:1.25rem; font-weight:900;">0</div>
+          </div>
+          <div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Estoque Critico / Baixo</div>
+            <div id="est-total-criticos" style="font-size:1.25rem; font-weight:900; color:var(--red);">0</div>
+          </div>
+        </div>
+        <div class="row-2" style="grid-template-columns: 1.5fr 1fr auto; align-items:center; margin-bottom:0;">
+          <input id="busca-estoque" type="text" class="form-control" placeholder="Buscar produto ou categoria..." oninput="renderizarEstoque()">
+          <select id="filtro-estoque" class="form-control" onchange="renderizarEstoque()">
+            <option value="TODOS">Todos os itens</option>
+            <option value="CRITICO">Somente criticos</option>
+          </select>
+          <button type="button" class="btn btn-sec btn-sm" onclick="limparFiltroEstoque()">Limpar</button>
+        </div>
+      </div>
+      <div id="lista-estoque-produtos"></div>
+    </section>
+
+    <section id="screen-produtos" class="screen">
+      <div class="card-box">
+        <h3 style="font-size:1rem; font-weight:800; margin-bottom:12px;">Cadastrar Novo Produto</h3>
+        <div class="form-group">
+          <label for="prod-nome">Nome do Produto</label>
+          <input id="prod-nome" type="text" class="form-control" placeholder="Ex: Cerveja Lata 350ml">
+        </div>
+        <div class="form-group">
+          <label for="prod-categoria">Categoria</label>
+          <select id="prod-categoria" class="form-control" onchange="aoAlterarCategoriaProduto()">
+            <option value="Cervejas">Cervejas</option>
+            <option value="Refrigerantes e Aguas">Refrigerantes e Aguas</option>
+            <option value="Doses e Destilados">Doses e Destilados</option>
+            <option value="Petiscos e Porcoes">Petiscos e Porcoes</option>
+            <option value="Conveniencia">Conveniencia</option>
+            <option value="OUTRA">Outra categoria...</option>
+          </select>
+          <input id="prod-categoria-custom" type="text" class="form-control" style="display:none; margin-top:8px;" placeholder="Digite a categoria">
+        </div>
+        <div class="row-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="prod-preco">Preco de Venda (R$)</label>
+            <input id="prod-preco" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="prod-estoque-inicial">Estoque Inicial</label>
+            <input id="prod-estoque-inicial" type="number" min="0" class="form-control" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prod-estoque-minimo">Estoque Minimo</label>
+          <input id="prod-estoque-minimo" type="number" min="0" class="form-control" value="5">
+        </div>
+        <button type="button" class="btn btn-green" onclick="salvarNovoProduto()">Salvar Produto</button>
+      </div>
+    </section>
+
+    <section id="screen-caixa" class="screen">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:1rem; font-weight:800;">Resumo do Caixa</h3>
+            <div id="caixa-data" style="font-size:0.8rem; color:var(--text-muted);">--/--/----</div>
+            <div id="caixa-sessao-info" style="font-size:0.78rem; color:var(--gold); margin-top:2px;"></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btn-abrir-caixa-tela" type="button" class="btn btn-green btn-sm" onclick="abrirModalAbrirCaixa()">Abrir Caixa</button>
+            <button id="btn-fechar-caixa-tela" type="button" class="btn btn-red btn-sm" style="display:none;" onclick="abrirModalFecharCaixa()">Fechar Caixa</button>
+            <button type="button" class="btn btn-sec btn-sm" onclick="carregarCaixa()">Atualizar Caixa</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Dinheiro</div>
+            <div id="caixa-dinheiro" style="font-size:1.1rem; font-weight:900; margin-top:4px;">R$ 0,00</div>
+          </div>
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Pix</div>
+            <div id="caixa-pix" style="font-size:1.1rem; font-weight:900; margin-top:4px;">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Cartão</div>
+            <div id="caixa-cartao" style="font-size:1.1rem; font-weight:900; margin-top:4px;">R$ 0,00</div>
+          </div>
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Lancamentos</div>
+            <div id="caixa-qtd" style="font-size:1.1rem; font-weight:900; margin-top:4px;">0</div>
+          </div>
+        </div>
+        <div class="total-comanda-box">
+          <strong>TOTAL NO CAIXA DO DIA</strong>
+          <div id="caixa-total-dia" class="total-comanda-valor">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:10px;">Historico Recente de Sessoes</h4>
+        <div id="caixa-historico-sessoes"></div>
+      </div>
+    </section>
+
+    <section id="screen-relatorio" class="screen">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:1rem; font-weight:800;">Relatorio Geral</h3>
+            <div id="relatorio-data-label" style="font-size:0.8rem; color:var(--text-muted);">Hoje</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btn-filtro-hoje" type="button" class="btn btn-sec btn-sm active" onclick="aplicarFiltroRelatorio('HOJE')">Hoje</button>
+            <button id="btn-filtro-todos" type="button" class="btn btn-sec btn-sm" onclick="aplicarFiltroRelatorio('TODOS')">Todos</button>
+            <input id="input-data-relatorio" type="date" class="form-control" style="width:auto; padding:6px 8px; font-size:0.78rem;" onchange="aplicarDataEspecificaRelatorio(this.value)">
+            <button type="button" class="btn btn-sec btn-sm" onclick="limparDataRelatorio()">Limpar Data</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Dinheiro</div>
+            <div id="rel-dinheiro" style="font-size:1.05rem; font-weight:900; margin-top:3px;">R$ 0,00</div>
+          </div>
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Pix</div>
+            <div id="rel-pix" style="font-size:1.05rem; font-weight:900; margin-top:3px;">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Cartão</div>
+            <div id="rel-cartao" style="font-size:1.05rem; font-weight:900; margin-top:3px;">R$ 0,00</div>
+          </div>
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Fiado em Aberto</div>
+            <div id="rel-fiado-aberto" style="font-size:1.05rem; font-weight:900; color:var(--orange); margin-top:3px;">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="row-2" style="margin-bottom:0;">
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Total Caixa</div>
+            <div id="rel-total-caixa" style="font-size:1.1rem; font-weight:900; color:var(--green); margin-top:3px;">R$ 0,00</div>
+          </div>
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Total Geral (Caixa + Fiado)</div>
+            <div id="rel-valor-total" style="font-size:1.1rem; font-weight:900; color:var(--gold); margin-top:3px;">R$ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h4 style="font-size:0.95rem; font-weight:800;">Fiados no Periodo</h4>
+          <div>
+            <strong id="rel-fiados-soma-filtrada" style="color:var(--orange);">R$ 0,00</strong>
+            <div id="rel-fiados-detalhe-soma" style="font-size:0.72rem; color:var(--text-muted);"></div>
+          </div>
+        </div>
+        <div class="row-2" style="grid-template-columns: 1.5fr 1fr auto;">
+          <input id="busca-fiado-relatorio" type="text" class="form-control" placeholder="Buscar cliente ou mesa..." oninput="aplicarFiltrosFiadosRelatorio()">
+          <select id="filtro-status-fiado-relatorio" class="form-control" onchange="aplicarFiltrosFiadosRelatorio()">
+            <option value="ABERTO">Em Aberto</option>
+            <option value="TODOS">Todos</option>
+          </select>
+          <button type="button" class="btn btn-sec btn-sm" onclick="limparFiltrosFiadosRelatorio()">Limpar</button>
+        </div>
+        <div id="relatorio-lista-fiados"></div>
+      </div>
+
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h4 style="font-size:0.95rem; font-weight:800;">Lancamentos de Caixa</h4>
+          <strong id="rel-caixa-soma-filtrada" style="color:var(--green);">R$ 0,00</strong>
+        </div>
+        <div class="row-2" style="grid-template-columns: 1.5fr 1fr auto;">
+          <input id="busca-lancamento-caixa" type="text" class="form-control" placeholder="Buscar origem, mesa ou valor..." oninput="aplicarFiltrosLancamentosCaixa()">
+          <select id="filtro-forma-pagamento" class="form-control" onchange="aplicarFiltrosLancamentosCaixa()">
+            <option value="TODAS">Todas as formas</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Pix">Pix</option>
+            <option value="Cartão">Cartão</option>
+          </select>
+          <button type="button" class="btn btn-sec btn-sm" onclick="limparFiltrosLancamentosCaixa()">Limpar</button>
+        </div>
+        <div id="relatorio-lista-vendas"></div>
+      </div>
+    </section>
+
+    <section id="screen-usuarios" class="screen">
+      <div class="card-box">
+        <h3 style="font-size:1rem; font-weight:800; margin-bottom:12px;">Cadastro / Edicao de Usuario</h3>
+        <input id="usr-edit-id" type="hidden">
+        <div class="row-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="usr-login">Usuario</label>
+            <input id="usr-login" type="text" class="form-control" placeholder="Ex: joao">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="usr-senha">Senha</label>
+            <input id="usr-senha" type="text" class="form-control" placeholder="Ex: 1234">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="usr-perfil">Perfil</label>
+            <select id="usr-perfil" class="form-control">
+              <option value="ATENDENTE">ATENDENTE</option>
+              <option value="CAIXA">CAIXA</option>
+              <option value="ADM">ADM</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="usr-ativo">Ativo</label>
+            <select id="usr-ativo" class="form-control">
+              <option value="SIM">SIM</option>
+              <option value="NAO">NAO</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2" style="margin-bottom:0;">
+          <button type="button" class="btn btn-sec" onclick="limparFormUsuario()">Limpar</button>
+          <button type="button" class="btn btn-green" onclick="salvarUsuarioForm()">Salvar Usuario</button>
+        </div>
+      </div>
+      <div id="lista-usuarios-cadastrados"></div>
+    </section>
+  </div>
+
+  <!-- MODAL ABRIR CAIXA -->
+  <div id="modal-abrir-caixa" class="modal-overlay modal-caixa">
+    <div class="modal-box tipo-sucesso">
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="font-size:2rem; margin-bottom:6px;">🔓</div>
+        <h3 style="font-size:1.1rem; font-weight:900;">Abrir Caixa</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Informe o fundo inicial em dinheiro para iniciar o turno.</p>
+      </div>
+      <div class="form-group">
+        <label for="abrir-caixa-fundo">Fundo Inicial (R$)</label>
+        <input id="abrir-caixa-fundo" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+      </div>
+      <div class="form-group">
+        <label for="abrir-caixa-obs">Observacao (opcional)</label>
+        <input id="abrir-caixa-obs" type="text" class="form-control" placeholder="Ex: Turno da noite">
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-abrir-caixa')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarAbrirCaixa()">Confirmar Abertura</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FECHAR CAIXA -->
+  <div id="modal-fechar-caixa" class="modal-overlay modal-caixa">
+    <div class="modal-box tipo-alerta">
+      <div style="text-align:center; margin-bottom:10px;">
+        <div style="font-size:2rem; margin-bottom:6px;">🔒</div>
+        <h3 style="font-size:1.1rem; font-weight:900;">Fechar Caixa</h3>
+        <div id="fechar-caixa-resumo" class="recibo-pre" style="text-align:left; margin-top:10px;"></div>
+      </div>
+      <div class="form-group">
+        <label for="fechar-caixa-contado">Valor Contado em Dinheiro (R$)</label>
+        <input id="fechar-caixa-contado" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+        <div id="fechar-caixa-diferenca" style="font-size:0.8rem; font-weight:700; margin-top:5px;"></div>
+      </div>
+      <div class="form-group">
+        <label for="fechar-caixa-obs">Observacao de Fechamento (opcional)</label>
+        <input id="fechar-caixa-obs" type="text" class="form-control" placeholder="Ex: Conferencia OK">
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-fechar-caixa')">Cancelar</button>
+        <button type="button" class="btn btn-red" onclick="confirmarFecharCaixa()">Encerrar Caixa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirmar-remocao" class="modal-overlay">
+    <div class="modal-box tipo-alerta">
+      <div style="text-align:center; margin-bottom:10px;">
+        <div style="font-size:2rem; margin-bottom:6px;">🗑️</div>
+        <h3 style="font-size:1.08rem; font-weight:900; margin-bottom:6px;">Remover Item da Comanda?</h3>
+        <p id="remocao-item-descricao" style="font-size:0.88rem; color:var(--text-muted); line-height:1.4;"></p>
+      </div>
+      <div class="form-group">
+        <label for="input-justificativa-remocao">Justificativa da remocao (obrigatoria)</label>
+        <input id="input-justificativa-remocao" type="text" class="form-control" placeholder="Ex: Cliente desistiu, lancado na mesa errada...">
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModalRemocaoItem()">Cancelar</button>
+        <button type="button" class="btn btn-red" onclick="confirmarRemocaoItemComJustificativa()">Confirmar Remocao</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AVISO E CONFIRMAÇÃO (SEMPRE NO TOPO) -->
+  <div id="modal-aviso-sistema" class="modal-overlay modal-topo">
+    <div id="aviso-modal-box" class="modal-box tipo-alerta">
+      <div style="text-align:center;">
+        <div id="aviso-icone" style="font-size:2rem; margin-bottom:6px;">⚠️</div>
+        <h3 id="aviso-titulo" style="font-size:1.08rem; font-weight:900; margin-bottom:8px;">Aviso</h3>
+        <div id="aviso-destaque" style="display:none; background:var(--bg-card-2); padding:6px 10px; border-radius:8px; font-weight:800; margin-bottom:8px;"></div>
+        <p id="aviso-mensagem" style="font-size:0.9rem; white-space:pre-line; line-height:1.45; margin-bottom:14px;"></p>
+        <div id="aviso-acoes-padrao">
+          <button id="aviso-btn-ok" type="button" class="btn btn-gold" onclick="fecharAvisoModal()">Entendi</button>
+        </div>
+        <div id="aviso-acoes-confirmacao" class="row-2" style="display:none; margin-bottom:0;">
+          <button id="aviso-btn-cancelar" type="button" class="btn btn-sec" onclick="responderConfirmacaoModal(false)">Cancelar</button>
+          <button id="aviso-btn-confirmar" type="button" class="btn btn-red" onclick="responderConfirmacaoModal(true)">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AVISO TESTE -->
+  <div id="modal-aviso-teste" class="modal-overlay modal-topo">
+    <div id="aviso-teste-box" class="modal-box tipo-alerta">
+      <div style="text-align:center;">
+        <div id="aviso-teste-icone" style="font-size:2rem; margin-bottom:6px;">🧪</div>
+        <h3 id="aviso-teste-titulo" style="font-size:1.08rem; font-weight:900; margin-bottom:8px;">Período de teste</h3>
+        <p id="aviso-teste-texto" style="font-size:0.88rem; line-height:1.5; margin-bottom:14px;"></p>
+        <div class="row-2" style="margin-bottom:0;">
+          <button id="btn-aviso-teste-continuar" type="button" class="btn btn-green" onclick="fecharModalAvisoTeste()">Continuar Usando</button>
+          <a id="link-aviso-teste-whats" class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="https://wa.me/5583986394999">Falar no WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-bloqueio-teste" class="modal-overlay modal-bloqueio">
+    <div class="modal-box urgente-1">
+      <div style="text-align:center;">
+        <div style="font-size:2.2rem; margin-bottom:8px;">🔒</div>
+        <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:8px;">Período de Teste Encerrado</h3>
+        <p style="font-size:0.88rem; line-height:1.5; margin-bottom:14px;">
+          Seu período de teste gratuito chegou ao fim. Seus dados continuam salvos com segurança na planilha. Para liberar o sistema novamente, fale com a <strong>AP Store - Desenvolvimento de Sistema</strong> pelo WhatsApp <strong>83 986394999</strong>.
+        </p>
+        <a class="btn btn-green btn-whats-bloqueio" target="_blank" rel="noopener noreferrer" href="https://wa.me/5583986394999">Ativar Assinatura no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-parcial-mesa" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="modal-parcial-titulo" style="font-size:1.05rem; font-weight:900; margin-bottom:6px;">Pagamento Parcial</h3>
+      <div id="modal-parcial-consumo-info" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;"></div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.78rem; color:var(--text-muted);">Saldo Restante da Mesa</div>
+        <div id="modal-parcial-saldo-atual" style="font-size:1.3rem; font-weight:900; color:var(--gold);">R$ 0,00</div>
+      </div>
+      <div class="pg-grid" id="pg-grid-parcial">
+        <button type="button" class="pg-btn active" onclick="selecionarFormaParcial('Dinheiro', this)">Dinheiro</button>
+        <button type="button" class="pg-btn" onclick="selecionarFormaParcial('Pix', this)">Pix</button>
+        <button type="button" class="pg-btn" onclick="selecionarFormaParcial('Cartão', this)">Cartão</button>
+      </div>
+      <div class="form-group">
+        <label for="parcial-cliente-nome">Quem esta pagando esta parte?</label>
+        <input id="parcial-cliente-nome" type="text" class="form-control" placeholder="Ex: Maria">
+      </div>
+      <div class="row-2">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="parcial-valor-pago">Valor do Pagamento (R$)</label>
+          <input id="parcial-valor-pago" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00" oninput="onAlterarPagamentoParcial()">
+        </div>
+        <div id="grupo-parcial-recebido-mao" class="form-group" style="margin-bottom:0;">
+          <label for="parcial-recebido-mao">Recebido em Mao (R$)</label>
+          <input id="parcial-recebido-mao" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="Opcional" oninput="onAlterarPagamentoParcial()">
+        </div>
+      </div>
+      <div id="pix-qr-parcial-container" class="pix-box" style="display:none;">
+        <div style="font-size:0.82rem; font-weight:800;">Pix Parcial · <span id="pix-parcial-valor-label">R$ 0,00</span></div>
+        <img id="pix-parcial-qr-img" style="width:160px; height:160px; margin:8px auto; display:block; border-radius:8px;" alt="QR Pix">
+        <div id="pix-parcial-payload-texto" class="pix-payload"></div>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPixParcial()">Copiar Codigo Pix</button>
+      </div>
+      <div id="status-acerto-parcial" style="font-size:0.82rem; font-weight:700; margin-bottom:12px;"></div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-parcial-mesa')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarPagamentoParcial()">Confirmar Parcial</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-fechar" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="modal-fechar-titulo" style="font-size:1.05rem; font-weight:900; margin-bottom:4px;">Fechar Mesa</h3>
+      <div id="modal-fechar-parciais-info" style="font-size:0.78rem; color:var(--green); margin-bottom:8px;"></div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.78rem; color:var(--text-muted);">Saldo Restante a Cobrir</div>
+        <div id="modal-total-pagar" style="font-size:1.35rem; font-weight:900; color:var(--gold);">R$ 0,00</div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin-bottom:0;">Pix (R$)</label>
+          <button type="button" class="btn btn-sec btn-sm" onclick="adicionarLinhaPagamento('PIX', '', '')">+ Linha Pix</button>
+        </div>
+        <div id="lista-pag-pix"></div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin-bottom:0;">Dinheiro Entregue (R$)</label>
+          <button type="button" class="btn btn-sec btn-sm" onclick="adicionarLinhaPagamento('DINHEIRO', '', '')">+ Linha Dinheiro</button>
+        </div>
+        <div id="lista-pag-dinheiro"></div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin-bottom:0;">Cartão (R$)</label>
+          <button type="button" class="btn btn-sec btn-sm" onclick="adicionarLinhaPagamento('CARTAO', '', '')">+ Linha Cartão</button>
+        </div>
+        <div id="lista-pag-cartao"></div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin-bottom:0;">Fiado</label>
+          <button type="button" class="btn btn-sec btn-sm" onclick="adicionarLinhaFiadoFechamento()">+ Adicionar Fiado</button>
+        </div>
+        <div id="lista-fiados-fechamento"></div>
+      </div>
+      <div id="pix-qr-container" class="pix-box" style="display:none;">
+        <div style="font-size:0.82rem; font-weight:800;">QR Code Pix · <span id="pix-valor-label">R$ 0,00</span></div>
+        <img id="pix-qr-img" style="width:160px; height:160px; margin:8px auto; display:block; border-radius:8px;" alt="QR Pix">
+        <div id="pix-payload-texto" class="pix-payload"></div>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPix()">Copiar Codigo Pix</button>
+      </div>
+      <div id="status-acerto-mesa" style="font-size:0.84rem; font-weight:800; margin-bottom:12px;"></div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-fechar')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarFechamentoDividido()">Concluir Fechamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-quitar-fiado" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="titulo-modal-fiado" style="font-size:1.05rem; font-weight:900; margin-bottom:6px;">Receber Fiado</h3>
+      <div id="quitar-fiado-info" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;"></div>
+      <div id="quitar-fiado-valor" style="font-size:1.3rem; font-weight:900; color:var(--orange); margin-bottom:12px;">R$ 0,00</div>
+      <div class="pg-grid">
+        <button type="button" class="pg-btn active" onclick="selecionarPagamentoQuitacao('Dinheiro', this)">Dinheiro</button>
+        <button type="button" class="pg-btn" onclick="selecionarPagamentoQuitacao('Pix', this)">Pix</button>
+        <button type="button" class="pg-btn" onclick="selecionarPagamentoQuitacao('Cartão', this)">Cartão</button>
+      </div>
+      <div class="form-group">
+        <label for="valor-abatimento-fiado">Valor a Receber (R$)</label>
+        <input id="valor-abatimento-fiado" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00" oninput="onAlterarValorAbateFiado()">
+        <div id="preview-restante-fiado" style="font-size:0.78rem; margin-top:5px;"></div>
+      </div>
+      <div id="pix-qr-fiado-container" class="pix-box" style="display:none;">
+        <div style="font-size:0.82rem; font-weight:800;">Pix Fiado · <span id="pix-fiado-valor-label">R$ 0,00</span></div>
+        <img id="pix-fiado-qr-img" style="width:160px; height:160px; margin:8px auto; display:block; border-radius:8px;" alt="QR Pix">
+        <div id="pix-fiado-payload-texto" class="pix-payload"></div>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPixFiado()">Copiar Codigo Pix</button>
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-quitar-fiado')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarAbateFiado()">Confirmar Recebimento</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-mov-estoque" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="titulo-modal-estoque" style="font-size:1.05rem; font-weight:900; margin-bottom:6px;">Movimentar Estoque</h3>
+      <div id="info-prod-estoque" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;"></div>
+      <div class="form-group">
+        <label for="est-tipo-mov">Tipo de Movimentacao</label>
+        <select id="est-tipo-mov" class="form-control">
+          <option value="ENTRADA">ENTRADA (Reposicao)</option>
+          <option value="AJUSTE">AJUSTE (Definir saldo fisico)</option>
+          <option value="PERDA">PERDA / QUEBRA (Saida)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="est-qtd-mov">Quantidade</label>
+        <input id="est-qtd-mov" type="number" min="0" class="form-control" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label for="est-obs-mov">Observacao (opcional)</label>
+        <input id="est-obs-mov" type="text" class="form-control" placeholder="Ex: Compra fornecedor">
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-mov-estoque')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarMovimentacaoEstoque()">Salvar Movimentacao</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-editar-produto" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem; font-weight:900; margin-bottom:10px;">Editar Produto</h3>
+      <input id="edit-prod-id" type="hidden">
+      <div class="form-group">
+        <label for="edit-prod-nome">Nome / Descricao do Produto</label>
+        <input id="edit-prod-nome" type="text" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="edit-prod-categoria">Categoria</label>
+        <input id="edit-prod-categoria" type="text" class="form-control">
+      </div>
+      <div class="row-2">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="edit-prod-preco">Preco de Venda (R$)</label>
+          <input id="edit-prod-preco" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="edit-prod-minimo">Estoque Minimo</label>
+          <input id="edit-prod-minimo" type="number" min="0" class="form-control">
+        </div>
+      </div>
+      <div class="row-2" style="margin-top:12px; margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-editar-produto')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarEdicaoProduto()">Salvar Alteracoes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-resumo" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem; font-weight:900; margin-bottom:10px;">Resumo do Fechamento</h3>
+      <div id="conteudo-recibo-texto" class="recibo-pre"></div>
+      <div class="row-2">
+        <button type="button" class="btn btn-sec" onclick="enviarReciboCliente()">WhatsApp</button>
+        <button type="button" class="btn btn-gold" onclick="gerarReciboPdf()">Imprimir / PDF</button>
+      </div>
+      <button type="button" class="btn btn-green" onclick="concluirERetornarMesas()">Concluir e Voltar as Mesas</button>
     </div>
   </div>
 
   <script>
-    // COLE AQUI A URL /exec DO SEU WEB APP DO GOOGLE APPS SCRIPT
-    var URL_WEBAPP_EXEC = 'https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec';
-
-    // Compensação de topo ajustada para não cortar no celular nem puxar demais no desktop
-    var COMPENSACAO_TOPO_DESKTOP_PX = 4;
-    var COMPENSACAO_TOPO_MOBILE_PX = 0;
-
-    function mostrarAvisoModal(titulo, mensagem) {
-      var backdrop = document.getElementById('custom-modal-backdrop');
-      var elTitulo = document.getElementById('custom-modal-title');
-      var elMsg = document.getElementById('custom-modal-msg');
-      if (!backdrop || !elTitulo || !elMsg) return;
-      elTitulo.textContent = titulo || 'Aviso';
-      elMsg.textContent = mensagem || '';
-      backdrop.style.display = 'flex';
-    }
-
-    function aplicarDimensoesFrame() {
-      var frame = document.getElementById('pdv-frame');
-      if (!frame) return;
-      var isDesktop = window.innerWidth >= 768;
-      var offsetPx = isDesktop ? COMPENSACAO_TOPO_DESKTOP_PX : COMPENSACAO_TOPO_MOBILE_PX;
-      frame.style.marginTop = '-' + offsetPx + 'px';
-      frame.style.height = 'calc(100% + ' + offsetPx + 'px)';
-    }
-
-    (function inicializarModal() {
-      var backdrop = document.getElementById('custom-modal-backdrop');
-      var btnOk = document.getElementById('custom-modal-ok');
-      if (btnOk && backdrop) {
-        btnOk.addEventListener('click', function () {
-          backdrop.style.display = 'none';
-        });
-        backdrop.addEventListener('click', function (ev) {
-          if (ev.target === backdrop) {
-            backdrop.style.display = 'none';
-          }
-        });
+    var CODIGO_CLIENTE_DEMO = (function() {
+      var raw = <?!= JSON.stringify(typeof codigoClienteUrl !== 'undefined' ? String(codigoClienteUrl || '') : '') ?>;
+      if (raw) return String(raw).trim();
+      try {
+        var params = new URLSearchParams(window.location.search || '');
+        return (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
+      } catch (e) {
+        return '';
       }
     })();
 
-    (function configurarPdvTelaCheia() {
-      var params = new URLSearchParams(window.location.search || '');
-      var codigo = (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
+    var TOTAL_MESAS_DEMO = 20;
+    var NOME_SISTEMA_EXIBICAO = 'PDV - DEMONSTRAÇÃO';
+    var WHATS_EMPRESA_URL = 'https://wa.me/5583986394999';
+    var TEXTO_CREDITOS = 'AP Store - Desenvolvimento de Sistema · WhatsApp: 83 986394999';
+    var URL_LOGO_APSTORE = 'https://ap-store.github.io/PVD---DEMONSTRATIVO/APStore.png';
+    var LOGO_PADRAO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+      '<rect width="120" height="120" rx="24" fill="#0f172a"/>' +
+      '<circle cx="60" cy="60" r="42" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="3"/>' +
+      '<text x="60" y="67" text-anchor="middle" fill="#f59e0b" font-family="Arial,sans-serif" font-size="22" font-weight="bold">DEMO</text>' +
+      '</svg>'
+    );
 
-      var badge = document.getElementById('badge-codigo-cliente');
-      var btnAbrir = document.getElementById('btn-abrir-sistema');
-      var btnVoltar = document.getElementById('btn-voltar-hub');
-      var hubScreen = document.getElementById('hub-screen');
-      var appStage = document.getElementById('pdv-app-stage');
-      var frame = document.getElementById('pdv-frame');
+    var sessaoAtual = null;
+    var caixaStatusAtual = null;
+    var perfilSelecionadoLogin = 'TODOS';
+    var produtos = [];
+    var mesas = {};
+    var fiados = [];
+    var mesaAtual = '01';
+    var atendentesPorMesa = {};
+    var logoDataUrlAtual = URL_LOGO_APSTORE;
 
-      aplicarDimensoesFrame();
-      window.addEventListener('resize', aplicarDimensoesFrame);
+    var formaPagamentoQuitacao = 'Dinheiro';
+    var fiadoSelecionadoId = null;
+    var saldoFiadoSelecionado = 0;
 
-      try {
-        if (codigo) {
-          localStorage.setItem('pdv_demo_codigo_cliente', codigo);
+    var formaPagamentoParcial = 'Dinheiro';
+    var ultimoPayloadPixParcial = '';
+    var ultimoPayloadPixFiado = '';
+
+    var produtoEstoqueSelecionadoId = null;
+    var produtoEdicaoSelecionadoId = null;
+    var ultimoReciboTexto = '';
+    var ultimoPayloadPix = '';
+    var callbackAoFecharAviso = null;
+    var callbackConfirmacaoModal = null;
+    var zIndexTopoDinamico = 1085;
+
+    var filtroRelatorioAtual = 'HOJE';
+    var dataSelecionadaRelatorio = '';
+    var dataHojeSistema = '';
+    var vendasRelatorioCache = [];
+    var fiadosRelatorioCache = [];
+    var usuariosCache = [];
+
+    var statusTesteAtual = null;
+    var avisoTesteJaExibidoNaSessao = false;
+
+    var itemPendenteRemocaoId = null;
+    var itemPendenteRemocaoNome = '';
+
+    function formatarCentavosAoDigitar_(valorRaw) {
+      var digitos = String(valorRaw === null || valorRaw === undefined ? '' : valorRaw).replace(/\D/g, '');
+      if (!digitos) return '';
+      var numero = parseInt(digitos, 10);
+      if (isNaN(numero)) return '';
+      var reais = Math.floor(numero / 100);
+      var centavos = String(numero % 100).padStart(2, '0');
+      var reaisFmt = String(reais).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return reaisFmt + ',' + centavos;
+    }
+
+    function aplicarMascaraMoedaEmInput_(el) {
+      if (!el) return;
+      var formatado = formatarCentavosAoDigitar_(el.value);
+      if (el.value !== formatado) {
+        el.value = formatado;
+        try {
+          el.setSelectionRange(el.value.length, el.value.length);
+        } catch (e) {}
+      }
+    }
+
+    function parsePrecoBR_(valor) {
+      if (typeof valor === 'number') {
+        return isNaN(valor) ? 0 : Number(valor.toFixed(2));
+      }
+      var texto = String(valor === null || valor === undefined ? '' : valor).trim();
+      if (!texto) return 0;
+
+      texto = texto.replace(/R\$/gi, '').replace(/\s+/g, '');
+
+      if (texto.indexOf('.') !== -1 && texto.indexOf(',') !== -1) {
+        texto = texto.replace(/\./g, '').replace(',', '.');
+      } else if (texto.indexOf(',') !== -1) {
+        texto = texto.replace(',', '.');
+      }
+
+      texto = texto.replace(/[^0-9.-]/g, '');
+      var num = parseFloat(texto);
+      return isNaN(num) ? 0 : Number(num.toFixed(2));
+    }
+
+    function obterTextoCredito() {
+      return TEXTO_CREDITOS;
+    }
+
+    function atualizarCreditosNaTela() {
+      var texto = obterTextoCredito();
+      var elLogin = document.getElementById('credito-login');
+      var elMenu = document.getElementById('credito-menu');
+      if (elLogin) elLogin.textContent = texto;
+      if (elMenu) elMenu.textContent = texto;
+    }
+
+    function aplicarModoNoturnoNaTela(ativo) {
+      var isNoturno = ativo !== false;
+      if (isNoturno) {
+        document.body.classList.remove('modo-dia');
+      } else {
+        document.body.classList.add('modo-dia');
+      }
+      var btn = document.getElementById('btn-modo-noturno');
+      if (btn) {
+        if (isNoturno) {
+          btn.textContent = '☀️ Modo Dia';
+          btn.classList.remove('modo-dia-ativo');
         } else {
-          codigo = (localStorage.getItem('pdv_demo_codigo_cliente') || '').trim();
+          btn.textContent = '🌙 Modo Noite';
+          btn.classList.add('modo-dia-ativo');
         }
+      }
+      try {
+        localStorage.setItem('pdv_demo_modo_noturno', isNoturno ? '1' : '0');
       } catch (e) {}
+    }
 
-      if (codigo && badge) {
-        badge.textContent = 'Acesso vinculado: ' + codigo;
-        badge.style.display = 'inline-block';
+    function alternarModoNoturno() {
+      var estaModoDia = document.body.classList.contains('modo-dia');
+      aplicarModoNoturnoNaTela(estaModoDia);
+    }
+
+    function aplicarLogoNaTela(dataUrl) {
+      var srcFinal = dataUrl || URL_LOGO_APSTORE || LOGO_PADRAO_SVG;
+      logoDataUrlAtual = srcFinal;
+      var imgLogin = document.getElementById('login-logo-img');
+      var imgHeader = document.getElementById('header-logo-img');
+      if (imgLogin) {
+        imgLogin.onerror = function() {
+          this.onerror = null;
+          this.src = LOGO_PADRAO_SVG;
+        };
+        imgLogin.src = srcFinal;
+      }
+      if (imgHeader) {
+        imgHeader.onerror = function() {
+          this.onerror = null;
+          this.src = LOGO_PADRAO_SVG;
+        };
+        imgHeader.src = srcFinal;
+      }
+    }
+
+    function carregarLogoSistema() {
+      aplicarLogoNaTela(URL_LOGO_APSTORE);
+    }
+
+    function elevarModalAoTopo_(el) {
+      if (!el) return;
+      if (el.id === 'modal-bloqueio-teste') {
+        el.style.zIndex = '1300';
+        return;
+      }
+      if (el.id === 'modal-aviso-sistema' || el.id === 'modal-aviso-teste') {
+        zIndexTopoDinamico += 2;
+        el.style.zIndex = String(Math.max(1090, zIndexTopoDinamico));
+        return;
+      }
+      if (el.classList.contains('modal-caixa')) {
+        zIndexTopoDinamico += 1;
+        el.style.zIndex = String(Math.max(960, zIndexTopoDinamico));
+        return;
+      }
+      zIndexTopoDinamico += 1;
+      el.style.zIndex = String(Math.max(900, zIndexTopoDinamico));
+    }
+
+    function mostrarAvisoModal(config) {
+      var cfg = config || {};
+      var tipo = cfg.tipo || 'alerta';
+      var overlay = document.getElementById('modal-aviso-sistema');
+      var box = document.getElementById('aviso-modal-box');
+      var iconeEl = document.getElementById('aviso-icone');
+      var tituloEl = document.getElementById('aviso-titulo');
+      var msgEl = document.getElementById('aviso-mensagem');
+      var destEl = document.getElementById('aviso-destaque');
+      var btnOk = document.getElementById('aviso-btn-ok');
+      var acoesPadrao = document.getElementById('aviso-acoes-padrao');
+      var acoesConf = document.getElementById('aviso-acoes-confirmacao');
+
+      callbackConfirmacaoModal = null;
+      acoesPadrao.style.display = 'block';
+      acoesConf.style.display = 'none';
+
+      box.classList.remove('tipo-alerta', 'tipo-erro', 'tipo-sucesso');
+      box.classList.add('tipo-' + tipo);
+
+      iconeEl.textContent = cfg.icone || (tipo === 'erro' ? '⛔' : (tipo === 'sucesso' ? '✅' : '⚠️'));
+      tituloEl.textContent = cfg.titulo || (tipo === 'erro' ? 'Atencao' : (tipo === 'sucesso' ? 'Tudo Certo!' : 'Aviso'));
+      msgEl.textContent = cfg.mensagem || '';
+
+      if (cfg.destaque) {
+        destEl.textContent = cfg.destaque;
+        destEl.style.display = 'inline-block';
+      } else {
+        destEl.style.display = 'none';
       }
 
-      function montarUrlDestino() {
-        var destino = (URL_WEBAPP_EXEC || '').trim();
-        if (!destino || destino.indexOf('http') !== 0) {
-          return '';
-        }
-        if (codigo) {
-          var separador = destino.indexOf('?') === -1 ? '?' : '&';
-          destino = destino + separador + 'cliente=' + encodeURIComponent(codigo);
-        }
-        return destino;
+      btnOk.textContent = cfg.textoBotao || 'Entendi';
+      btnOk.className = 'btn ' + (tipo === 'erro' ? 'btn-red' : (tipo === 'sucesso' ? 'btn-green' : 'btn-gold'));
+      callbackAoFecharAviso = typeof cfg.onClose === 'function' ? cfg.onClose : null;
+
+      elevarModalAoTopo_(overlay);
+      overlay.classList.add('active');
+    }
+
+    function mostrarConfirmacaoModal(config) {
+      var cfg = config || {};
+      var tipo = cfg.tipo || 'alerta';
+      var overlay = document.getElementById('modal-aviso-sistema');
+      var box = document.getElementById('aviso-modal-box');
+      var iconeEl = document.getElementById('aviso-icone');
+      var tituloEl = document.getElementById('aviso-titulo');
+      var msgEl = document.getElementById('aviso-mensagem');
+      var destEl = document.getElementById('aviso-destaque');
+      var acoesPadrao = document.getElementById('aviso-acoes-padrao');
+      var acoesConf = document.getElementById('aviso-acoes-confirmacao');
+      var btnCancel = document.getElementById('aviso-btn-cancelar');
+      var btnConfirm = document.getElementById('aviso-btn-confirmar');
+
+      callbackAoFecharAviso = null;
+      callbackConfirmacaoModal = typeof cfg.onConfirm === 'function' ? cfg.onConfirm : null;
+
+      acoesPadrao.style.display = 'none';
+      acoesConf.style.display = 'grid';
+
+      box.classList.remove('tipo-alerta', 'tipo-erro', 'tipo-sucesso');
+      box.classList.add('tipo-' + tipo);
+
+      iconeEl.textContent = cfg.icone || '🗑️';
+      tituloEl.textContent = cfg.titulo || 'Confirmar Acao';
+      msgEl.textContent = cfg.mensagem || '';
+      destEl.style.display = 'none';
+
+      btnCancel.textContent = cfg.textoCancelar || 'Cancelar';
+      btnConfirm.textContent = cfg.textoConfirmar || 'Confirmar';
+      btnConfirm.className = 'btn ' + (cfg.classeConfirmar || 'btn-red');
+
+      elevarModalAoTopo_(overlay);
+      overlay.classList.add('active');
+    }
+
+    function responderConfirmacaoModal(confirmou) {
+      fecharModal('modal-aviso-sistema');
+      var cb = callbackConfirmacaoModal;
+      callbackConfirmacaoModal = null;
+      if (confirmou && cb) cb();
+    }
+
+    function fecharAvisoModal() {
+      fecharModal('modal-aviso-sistema');
+      var cb = callbackAoFecharAviso;
+      callbackAoFecharAviso = null;
+      if (cb) cb();
+    }
+
+    function atualizarBadgeCaixaUI() {
+      var badge = document.getElementById('badge-status-caixa');
+      var btnAbrir = document.getElementById('btn-abrir-caixa-tela');
+      var btnFechar = document.getElementById('btn-fechar-caixa-tela');
+
+      if (!sessaoAtual) {
+        if (badge) badge.style.display = 'none';
+        return;
       }
 
-      function abrirSistemaNoFrame() {
-        var urlFinal = montarUrlDestino();
-        if (!urlFinal) {
-          mostrarAvisoModal(
-            'Configuração pendente',
-            'Configure a variável URL_WEBAPP_EXEC no index.html do GitHub com o link /exec do Google Apps Script.'
-          );
+      var exige = caixaStatusAtual ? Boolean(caixaStatusAtual.exigeAbertura) : (sessaoAtual.perfil === 'CAIXA' || sessaoAtual.perfil === 'ADM');
+      var aberto = caixaStatusAtual ? Boolean(caixaStatusAtual.aberto) : false;
+
+      if (badge) {
+        badge.style.display = exige ? 'inline-block' : 'none';
+        badge.classList.toggle('aberto', aberto);
+        badge.classList.toggle('fechado', !aberto);
+        badge.textContent = aberto ? 'Caixa Aberto' : 'Caixa Fechado';
+      }
+      if (btnAbrir) btnAbrir.style.display = aberto ? 'none' : 'inline-block';
+      if (btnFechar) btnFechar.style.display = aberto ? 'inline-block' : 'none';
+    }
+
+    function perfilExigeCaixaFront_() {
+      if (!sessaoAtual) return false;
+      return sessaoAtual.perfil === 'CAIXA' || sessaoAtual.perfil === 'ADM';
+    }
+
+    function exigirCaixaAbertoOuAbrirModal_(acaoCallback) {
+      if (!perfilExigeCaixaFront_()) {
+        if (typeof acaoCallback === 'function') acaoCallback();
+        return true;
+      }
+      if (caixaStatusAtual && caixaStatusAtual.aberto) {
+        if (typeof acaoCallback === 'function') acaoCallback();
+        return true;
+      }
+      mostrarAvisoModal({
+        tipo: 'alerta',
+        icone: '🔒',
+        titulo: 'Caixa fechado',
+        mensagem: 'E necessario abrir o caixa antes de receber pagamentos, fechar mesas ou abater fiados.',
+        textoBotao: 'Abrir Caixa Agora',
+        onClose: function() {
+          abrirModalAbrirCaixa();
+        }
+      });
+      return false;
+    }
+
+    function abrirModalCaixaAcao() {
+      if (!sessaoAtual) return;
+      if (caixaStatusAtual && caixaStatusAtual.aberto) {
+        abrirModalFecharCaixa();
+      } else {
+        abrirModalAbrirCaixa();
+      }
+    }
+
+    function abrirModalAbrirCaixa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!sessaoAtual) return;
+      document.getElementById('abrir-caixa-fundo').value = '';
+      document.getElementById('abrir-caixa-obs').value = '';
+      abrirModal('modal-abrir-caixa');
+    }
+
+    function confirmarAbrirCaixa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var fundo = parsePrecoBR_(document.getElementById('abrir-caixa-fundo').value || 0);
+      var obs = String(document.getElementById('abrir-caixa-obs').value || '').trim();
+      var op = sessaoAtual ? sessaoAtual.usuario : 'CAIXA';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : 'CAIXA';
+
+      mostrarLoading('Abrindo caixa...');
+      google.script.run
+        .withSuccessHandler(function(status) {
+          esconderLoading();
+          caixaStatusAtual = status || caixaStatusAtual;
+          atualizarBadgeCaixaUI();
+          fecharModal('modal-abrir-caixa');
+          if (document.getElementById('screen-caixa').classList.contains('active')) {
+            carregarCaixa();
+          }
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '🔓',
+            titulo: 'Caixa aberto',
+            mensagem: 'Turno iniciado com fundo inicial de ' + formatarMoeda(fundo) + '.'
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao abrir caixa',
+            mensagem: err.message || 'Falha ao abrir caixa.'
+          });
+        })
+        .abrirCaixa(fundo, obs, op, perfil, CODIGO_CLIENTE_DEMO);
+    }
+
+    function abrirModalFecharCaixa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var op = sessaoAtual ? sessaoAtual.usuario : 'CAIXA';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : 'CAIXA';
+
+      mostrarLoading('Consultando resumo do turno...');
+      google.script.run
+        .withSuccessHandler(function(status) {
+          esconderLoading();
+          caixaStatusAtual = status || caixaStatusAtual;
+          atualizarBadgeCaixaUI();
+          if (!status || !status.aberto || !status.sessao) {
+            mostrarAvisoModal({
+              tipo: 'alerta',
+              icone: '🔒',
+              titulo: 'Nenhum caixa aberto',
+              mensagem: 'Nao ha sessao de caixa aberta para encerrar.'
+            });
+            return;
+          }
+          var s = status.sessao;
+          var rt = status.resumoTurno || {};
+          var linhas = [
+            'Sessao: ' + s.idSessao + ' (' + s.data + ' ' + s.horaAbertura + ')',
+            'Operador: ' + s.operadorAbertura,
+            'Fundo inicial: ' + formatarMoeda(s.fundoInicial || 0),
+            'Vendas Dinheiro: ' + formatarMoeda(rt.dinheiro || 0),
+            'Vendas Pix: ' + formatarMoeda(rt.pix || 0),
+            'Vendas Cartão: ' + formatarMoeda(rt.cartao || 0),
+            'Saldo esperado em dinheiro: ' + formatarMoeda(rt.saldoEsperadoDinheiro || 0)
+          ];
+          document.getElementById('fechar-caixa-resumo').textContent = linhas.join('\n');
+          document.getElementById('fechar-caixa-contado').value = '';
+          document.getElementById('fechar-caixa-obs').value = '';
+          atualizarDiferencaFecharCaixa();
+          abrirModal('modal-fechar-caixa');
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao consultar caixa',
+            mensagem: err.message || 'Falha ao carregar turno.'
+          });
+        })
+        .obterStatusCaixa(op, perfil, CODIGO_CLIENTE_DEMO);
+    }
+
+    function atualizarDiferencaFecharCaixa() {
+      var elDif = document.getElementById('fechar-caixa-diferenca');
+      if (!elDif) return;
+      var esperado = (caixaStatusAtual && caixaStatusAtual.resumoTurno)
+        ? parsePrecoBR_(caixaStatusAtual.resumoTurno.saldoEsperadoDinheiro || 0)
+        : 0;
+      var contado = parsePrecoBR_(document.getElementById('fechar-caixa-contado').value || 0);
+      var dif = Number((contado - esperado).toFixed(2));
+      if (Math.abs(dif) < 0.009) {
+        elDif.style.color = 'var(--green)';
+        elDif.textContent = 'Conferido · Sem diferenca';
+      } else if (dif > 0) {
+        elDif.style.color = 'var(--gold)';
+        elDif.textContent = 'Sobra de caixa: +' + formatarMoeda(dif);
+      } else {
+        elDif.style.color = 'var(--red)';
+        elDif.textContent = 'Falta de caixa: ' + formatarMoeda(dif);
+      }
+    }
+
+    function confirmarFecharCaixa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var contado = parsePrecoBR_(document.getElementById('fechar-caixa-contado').value || 0);
+      var obs = String(document.getElementById('fechar-caixa-obs').value || '').trim();
+      var op = sessaoAtual ? sessaoAtual.usuario : 'CAIXA';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : 'CAIXA';
+
+      mostrarLoading('Fechando caixa...');
+      google.script.run
+        .withSuccessHandler(function(status) {
+          esconderLoading();
+          caixaStatusAtual = status || caixaStatusAtual;
+          atualizarBadgeCaixaUI();
+          fecharModal('modal-fechar-caixa');
+          if (document.getElementById('screen-caixa').classList.contains('active')) {
+            carregarCaixa();
+          }
+          var fr = (status && status.fechamentoResumo) ? status.fechamentoResumo : {};
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '🔒',
+            titulo: 'Caixa encerrado',
+            mensagem: 'Sessao: ' + (fr.idSessao || '-') +
+                      '\nSaldo esperado: ' + formatarMoeda(fr.saldoEsperadoDinheiro || 0) +
+                      '\nContado: ' + formatarMoeda(fr.valorContadoFechamento !== undefined ? fr.valorContadoFechamento : contado) +
+                      '\nDiferenca: ' + formatarMoeda(fr.diferenca || 0)
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao fechar caixa',
+            mensagem: err.message || 'Falha ao fechar caixa.'
+          });
+        })
+        .fecharCaixa(contado, obs, op, perfil, CODIGO_CLIENTE_DEMO);
+    }
+
+    function aplicarEstadoTesteCliente(testeInfo) {
+      if (!testeInfo) return false;
+      statusTesteAtual = testeInfo;
+
+      var urlWhats = testeInfo.whatsappUrl || WHATS_EMPRESA_URL;
+      var modalBloqueio = document.getElementById('modal-bloqueio-teste');
+      var modalAviso = document.getElementById('modal-aviso-teste');
+      var boxAviso = document.getElementById('aviso-teste-box');
+      var iconeAviso = document.getElementById('aviso-teste-icone');
+      var tituloAviso = document.getElementById('aviso-teste-titulo');
+      var textoAviso = document.getElementById('aviso-teste-texto');
+      var btnContinuar = document.getElementById('btn-aviso-teste-continuar');
+      var linkWhatsAviso = document.getElementById('link-aviso-teste-whats');
+
+      var linksBloqueio = document.querySelectorAll('#modal-bloqueio-teste .btn-whats-bloqueio');
+      linksBloqueio.forEach(function(el) {
+        el.href = urlWhats;
+      });
+      if (linkWhatsAviso) {
+        linkWhatsAviso.href = urlWhats;
+      }
+
+      if (testeInfo.bloqueado) {
+        if (modalAviso) fecharModal('modal-aviso-teste');
+        document.querySelectorAll('.screen').forEach(function(s) {
+          s.classList.remove('active');
+        });
+        var containerEl = document.querySelector('.container');
+        if (containerEl) containerEl.style.display = 'none';
+        if (modalBloqueio) {
+          elevarModalAoTopo_(modalBloqueio);
+          modalBloqueio.classList.add('active');
+        }
+        return true;
+      }
+
+      if (modalBloqueio) modalBloqueio.classList.remove('active');
+      var containerLiberado = document.querySelector('.container');
+      if (containerLiberado) containerLiberado.style.display = 'block';
+
+      if (testeInfo.tipoModal === 'NENHUM') {
+        if (modalAviso) modalAviso.classList.remove('active');
+        return false;
+      }
+
+      var dias = Math.max(1, parseInt(testeInfo.diasRestantes || 1, 10) || 1);
+      boxAviso.classList.remove('urgente-2', 'urgente-1');
+
+      if (dias === 1 || testeInfo.tipoModal === 'AVISO_1_DIA') {
+        boxAviso.classList.add('urgente-1');
+        iconeAviso.textContent = '⏰';
+        tituloAviso.textContent = 'Último dia de teste!';
+        textoAviso.textContent = 'Hoje é seu último dia de teste. Amanhã seu acesso será bloqueado. Você ainda pode usar hoje normalmente. AP Store - Desenvolvimento de Sistema';
+        btnContinuar.textContent = 'Continuar Usando Hoje';
+        linkWhatsAviso.textContent = 'Ativar Agora no WhatsApp';
+      } else if (dias === 2 || testeInfo.tipoModal === 'AVISO_2_DIAS') {
+        boxAviso.classList.add('urgente-2');
+        iconeAviso.textContent = '⚠️';
+        tituloAviso.textContent = 'Atenção! Faltam apenas 2 dias';
+        textoAviso.textContent = 'Seu teste acaba em 2 dias. Fale com a AP Store - Desenvolvimento de Sistema - WhatsApp: 83 986394999';
+        btnContinuar.textContent = 'Continuar Usando';
+        linkWhatsAviso.textContent = 'Falar no WhatsApp';
+      } else {
+        iconeAviso.textContent = '🧪';
+        tituloAviso.textContent = 'Você está em período de teste';
+        textoAviso.textContent = 'Olá! Você está testando o PDV da AP Store - Desenvolvimento de Sistema. Faltam ' + dias + ' dias para seu teste encerrar.';
+        btnContinuar.textContent = 'Continuar Usando';
+        linkWhatsAviso.textContent = 'Falar no WhatsApp';
+      }
+
+      if (!avisoTesteJaExibidoNaSessao && modalAviso) {
+        avisoTesteJaExibidoNaSessao = true;
+        elevarModalAoTopo_(modalAviso);
+        modalAviso.classList.add('active');
+      }
+
+      return false;
+    }
+
+    function fecharModalAvisoTeste() {
+      fecharModal('modal-aviso-teste');
+    }
+
+    function bloquearAcaoSeTesteEncerrado() {
+      if (statusTesteAtual && statusTesteAtual.bloqueado) {
+        aplicarEstadoTesteCliente(statusTesteAtual);
+        return true;
+      }
+      return false;
+    }
+
+    function selecionarPerfilLogin(perfil, sugestaoUsuario, btnEl) {
+      perfilSelecionadoLogin = perfil || 'TODOS';
+      document.querySelectorAll('#login-perfil-pills .perfil-pill-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+      }
+      var inputUsr = document.getElementById('login-usuario');
+      if (inputUsr && sugestaoUsuario) {
+        inputUsr.value = sugestaoUsuario;
+      }
+    }
+
+    function realizarLogin() {
+      var usr = document.getElementById('login-usuario').value.trim();
+      var pwd = document.getElementById('login-senha').value;
+
+      if (!usr || !pwd) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🔐',
+          titulo: 'Dados obrigatorios',
+          mensagem: 'Informe o usuario e a senha para acessar o PDV.'
+        });
+        return;
+      }
+
+      mostrarLoading('Autenticando...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (!res || !res.autorizado) {
+            mostrarAvisoModal({
+              tipo: 'erro',
+              icone: '⛔',
+              titulo: 'Acesso negado',
+              mensagem: (res && res.mensagem) ? res.mensagem : 'Usuario ou senha invalidos.'
+            });
+            return;
+          }
+
+          sessaoAtual = {
+            usuario: res.usuario,
+            perfil: String(res.perfil || 'ATENDENTE').toUpperCase(),
+            rotuloPerfil: res.rotuloPerfil || res.perfil
+          };
+          caixaStatusAtual = res.caixaStatus || null;
+
+          avisoTesteJaExibidoNaSessao = false;
+          if (res.testeInfo) {
+            var bloqueado = aplicarEstadoTesteCliente(res.testeInfo);
+            if (bloqueado) return;
+          }
+
+          aplicarPermissoesUI();
+          atualizarBadgeCaixaUI();
+          document.getElementById('login-senha').value = '';
+          irParaInicio();
+          recarregarTudo();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Falha no login',
+            mensagem: err.message || 'Erro ao autenticar.'
+          });
+        })
+        .autenticarUsuario(usr, pwd, perfilSelecionadoLogin, CODIGO_CLIENTE_DEMO);
+    }
+
+    function sairSessao() {
+      sessaoAtual = null;
+      caixaStatusAtual = null;
+      statusTesteAtual = null;
+      avisoTesteJaExibidoNaSessao = false;
+      var modalBloqueio = document.getElementById('modal-bloqueio-teste');
+      if (modalBloqueio) modalBloqueio.classList.remove('active');
+      var containerEl = document.querySelector('.container');
+      if (containerEl) containerEl.style.display = 'block';
+      document.getElementById('badge-perfil-atual').style.display = 'none';
+      document.getElementById('badge-status-caixa').style.display = 'none';
+      document.getElementById('btn-voltar-menu').style.display = 'none';
+      document.getElementById('btn-sair-sessao').style.display = 'none';
+      document.getElementById('header-subtitulo').textContent = 'Ambiente demonstrativo de mesas, caixa e gestao';
+      mostrarTela('login');
+    }
+
+    function aplicarPermissoesUI() {
+      if (!sessaoAtual) return;
+      var p = sessaoAtual.perfil;
+      var badge = document.getElementById('badge-perfil-atual');
+      badge.textContent = sessaoAtual.usuario + ' · ' + p;
+      badge.style.display = 'inline-block';
+      document.getElementById('btn-sair-sessao').style.display = 'inline-block';
+      document.getElementById('header-subtitulo').textContent = 'Operador: ' + sessaoAtual.usuario + ' (' + sessaoAtual.rotuloPerfil + ')';
+
+      var podeFiado = (p === 'ADM' || p === 'CAIXA');
+      var podeCaixa = (p === 'ADM' || p === 'CAIXA');
+      var podeRelatorio = (p === 'ADM' || p === 'CAIXA');
+      var podeProdutos = (p === 'ADM' || p === 'CAIXA');
+      var podeUsuarios = (p === 'ADM');
+
+      document.getElementById('card-menu-fiado').style.display = podeFiado ? '' : 'none';
+      document.getElementById('card-menu-caixa').style.display = podeCaixa ? '' : 'none';
+      document.getElementById('card-menu-relatorio').style.display = podeRelatorio ? '' : 'none';
+      document.getElementById('card-menu-produtos').style.display = podeProdutos ? '' : 'none';
+      document.getElementById('card-menu-usuarios').style.display = podeUsuarios ? '' : 'none';
+
+      document.getElementById('btn-pagamento-parcial').style.display = podeCaixa ? '' : 'none';
+      document.getElementById('btn-abrir-fechamento').style.display = podeCaixa ? '' : 'none';
+    }
+
+    function podeAcessarTela(tela) {
+      if (!sessaoAtual) return tela === 'login';
+      var p = sessaoAtual.perfil;
+      if (tela === 'usuarios') return p === 'ADM';
+      if (tela === 'fiado' || tela === 'caixa' || tela === 'relatorio' || tela === 'produtos') {
+        return p === 'ADM' || p === 'CAIXA';
+      }
+      return true;
+    }
+
+    function mostrarTela(idSufixo) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      document.querySelectorAll('.screen').forEach(function(s) {
+        s.classList.remove('active');
+      });
+      var alvo = document.getElementById('screen-' + idSufixo);
+      if (alvo) alvo.classList.add('active');
+
+      var naLogin = (idSufixo === 'login');
+      var noMenu = (idSufixo === 'menu');
+      document.getElementById('btn-voltar-menu').style.display = (!naLogin && !noMenu && sessaoAtual) ? 'inline-block' : 'none';
+    }
+
+    function irParaInicio() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!sessaoAtual) {
+        mostrarTela('login');
+        return;
+      }
+      mostrarTela('menu');
+    }
+
+    function irParaTela(tela) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!sessaoAtual) {
+        mostrarTela('login');
+        return;
+      }
+      if (!podeAcessarTela(tela)) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '🔒',
+          titulo: 'Acesso restrito',
+          mensagem: 'Seu perfil (' + sessaoAtual.perfil + ') nao tem permissao para acessar esta tela.'
+        });
+        return;
+      }
+
+      mostrarTela(tela);
+      if (tela === 'mesas') renderizarMesas();
+      if (tela === 'fiado') carregarFiados();
+      if (tela === 'estoque') carregarEstoque();
+      if (tela === 'caixa') carregarCaixa();
+      if (tela === 'relatorio') carregarRelatorio();
+      if (tela === 'usuarios') carregarUsuarios();
+    }
+
+    function mostrarLoading(texto) {
+      document.getElementById('loading-text').textContent = texto || 'Carregando...';
+      document.getElementById('loading-overlay').classList.add('active');
+    }
+
+    function esconderLoading() {
+      document.getElementById('loading-overlay').classList.remove('active');
+    }
+
+    function abrirModal(id) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var el = document.getElementById(id);
+      if (!el) return;
+      elevarModalAoTopo_(el);
+      el.classList.add('active');
+    }
+
+    function fecharModal(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('active');
+      el.style.zIndex = '';
+    }
+
+    function formatarMoeda(v) {
+      var num = Number(v || 0);
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function limparTextoClienteUI(val) {
+      if (val === null || val === undefined) return '';
+      var s = String(val).trim();
+      if (!s) return '';
+      if (s === '[]' || s === '{}' || s === 'null' || s === 'undefined') return '';
+      if (s.charAt(0) === '[' || s.charAt(0) === '{') return '';
+      if (/gmt[+-]\d{4}|horário padrão|horario padrao|dec\s+\d{1,2}\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4}/i.test(s)) return '';
+      if (/^-?\d+([.,]\d+)?$/.test(s)) return '';
+      return s;
+    }
+
+    function escaparHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function recarregarTudo() {
+      if (!sessaoAtual) return;
+      mostrarLoading('Sincronizando dados...');
+      google.script.run
+        .withSuccessHandler(function(data) {
+          esconderLoading();
+          produtos = (data && data.produtos) ? data.produtos : [];
+          mesas = (data && data.mesas) ? data.mesas : {};
+          sincronizarAtendentesComMesas();
+          preencherSelectProdutos();
+          renderizarMesas();
+          if (document.getElementById('screen-comanda').classList.contains('active')) {
+            renderizarComanda();
+          }
+          if (document.getElementById('screen-estoque').classList.contains('active')) {
+            renderizarEstoque();
+          }
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao carregar',
+            mensagem: err.message || 'Falha ao sincronizar.'
+          });
+        })
+        .carregarDadosIniciais(CODIGO_CLIENTE_DEMO);
+    }
+
+    function sincronizarAtendentesComMesas() {
+      var novoMapa = {};
+      for (var i = 1; i <= TOTAL_MESAS_DEMO; i++) {
+        var num = i < 10 ? '0' + i : String(i);
+        var m = mesas[num];
+        var temMov = m && ((Array.isArray(m.itens) && m.itens.length > 0) || (Array.isArray(m.pagosParciais) && m.pagosParciais.length > 0) || limparTextoClienteUI(m.cliente));
+        if (temMov && atendentesPorMesa[num]) {
+          novoMapa[num] = atendentesPorMesa[num];
+        }
+      }
+      atendentesPorMesa = novoMapa;
+    }
+
+    function obterAtendenteMesa(numMesa) {
+      var num = String(numMesa || '').padStart(2, '0');
+      if (atendentesPorMesa[num]) return atendentesPorMesa[num];
+      var m = mesas[num];
+      var temMov = m && ((Array.isArray(m.itens) && m.itens.length > 0) || (Array.isArray(m.pagosParciais) && m.pagosParciais.length > 0) || limparTextoClienteUI(m.cliente));
+      if (temMov && sessaoAtual && sessaoAtual.usuario) {
+        atendentesPorMesa[num] = sessaoAtual.usuario;
+        return sessaoAtual.usuario;
+      }
+      return '';
+    }
+
+    function renderizarMesas() {
+      var grid = document.getElementById('grid-mesas');
+      grid.innerHTML = '';
+
+      for (var i = 1; i <= TOTAL_MESAS_DEMO; i++) {
+        var num = i < 10 ? '0' + i : String(i);
+        var m = mesas[num] || { numero: num, itens: [], pagosParciais: [], total: 0, totalBruto: 0, totalPagoParcial: 0, cliente: '' };
+        var itensArr = Array.isArray(m.itens) ? m.itens : [];
+        var pagosArr = Array.isArray(m.pagosParciais) ? m.pagosParciais : [];
+        var clienteLimpo = limparTextoClienteUI(m.cliente);
+        var ocupada = itensArr.length > 0 || pagosArr.length > 0 || Boolean(clienteLimpo);
+
+        var totalPagoParcial = Number(m.totalPagoParcial || 0);
+        if (totalPagoParcial <= 0 && pagosArr.length > 0) {
+          totalPagoParcial = pagosArr.reduce(function(acc, p) { return acc + Number(p.valor || 0); }, 0);
+        }
+
+        var atendenteMesa = ocupada ? obterAtendenteMesa(num) : '';
+
+        var card = document.createElement('div');
+        card.className = 'mesa-card ' + (ocupada ? 'ocupada' : 'livre');
+        card.onclick = (function(n) {
+          return function() { abrirMesa(n); };
+        })(num);
+
+        var htmlCard = '<div class="mesa-num">Mesa ' + num + '</div>';
+        if (ocupada) {
+          htmlCard += '<div class="mesa-info-linha mesa-cliente-tag">Cliente: ' + escaparHtml(clienteLimpo || 'Sem nome') + '</div>';
+          htmlCard += '<div class="mesa-info-linha mesa-atendente-tag">Atend.: ' + escaparHtml(atendenteMesa || (sessaoAtual ? sessaoAtual.usuario : 'Equipe')) + '</div>';
+        } else {
+          htmlCard += '<div class="mesa-info-linha" style="color:var(--text-muted);">&nbsp;</div>';
+          htmlCard += '<div class="mesa-info-linha" style="color:var(--text-muted);">&nbsp;</div>';
+        }
+
+        htmlCard += '<div class="mesa-status">' + (ocupada ? 'OCUPADA' : 'LIVRE') + '</div>';
+        htmlCard += '<div class="mesa-total">' + formatarMoeda(m.total || 0) + '</div>';
+        if (totalPagoParcial > 0) {
+          htmlCard += '<div class="mesa-sub-parcial">Pago parcial: ' + formatarMoeda(totalPagoParcial) + '</div>';
+        }
+
+        card.innerHTML = htmlCard;
+        grid.appendChild(card);
+      }
+    }
+
+    function abrirMesa(num) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      mesaAtual = String(num).padStart(2, '0');
+      var m = mesas[mesaAtual] || { numero: mesaAtual, itens: [], pagosParciais: [], total: 0, cliente: '' };
+      var temMov = (Array.isArray(m.itens) && m.itens.length > 0) || (Array.isArray(m.pagosParciais) && m.pagosParciais.length > 0) || Boolean(limparTextoClienteUI(m.cliente));
+      if (temMov && !atendentesPorMesa[mesaAtual] && sessaoAtual && sessaoAtual.usuario) {
+        atendentesPorMesa[mesaAtual] = sessaoAtual.usuario;
+      }
+      preencherSelectProdutos();
+      document.getElementById('input-qtd').value = 1;
+      renderizarComanda();
+      mostrarTela('comanda');
+    }
+
+    function preencherSelectProdutos() {
+      var sel = document.getElementById('select-produto');
+      sel.innerHTML = '';
+      if (!produtos || produtos.length === 0) {
+        var optVazio = document.createElement('option');
+        optVazio.value = '';
+        optVazio.textContent = 'Nenhum produto cadastrado';
+        sel.appendChild(optVazio);
+        return;
+      }
+
+      produtos.forEach(function(p) {
+        var disp = Number(p.estoqueDisponivel !== undefined ? p.estoqueDisponivel : (p.estoque || 0));
+        var opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.nome + ' - ' + formatarMoeda(p.preco) + ' (Disp: ' + disp + ')';
+        if (disp <= 0) {
+          opt.disabled = true;
+          opt.textContent += ' [SEM ESTOQUE]';
+        }
+        sel.appendChild(opt);
+      });
+    }
+
+    function obterTotaisComandaAtual(m) {
+      var itens = (m && Array.isArray(m.itens)) ? m.itens : [];
+      var pagos = (m && Array.isArray(m.pagosParciais)) ? m.pagosParciais : [];
+      var bruto = itens.reduce(function(acc, it) {
+        return acc + Number(it.subtotal !== undefined ? it.subtotal : (Number(it.qtd || 0) * Number(it.preco || 0)));
+      }, 0);
+      bruto = Number(bruto.toFixed(2));
+
+      var pagoParcial = pagos.reduce(function(acc, pg) {
+        return acc + Number(pg.valor || 0);
+      }, 0);
+      pagoParcial = Number(pagoParcial.toFixed(2));
+
+      var saldo = Math.max(0, Number((bruto - pagoParcial).toFixed(2)));
+      return { bruto: bruto, pagoParcial: pagoParcial, saldo: saldo, pagos: pagos };
+    }
+
+    function renderizarComanda() {
+      var m = mesas[mesaAtual] || { numero: mesaAtual, itens: [], pagosParciais: [], total: 0, cliente: '' };
+      var clienteAtual = limparTextoClienteUI(m.cliente);
+      var atendenteAtual = obterAtendenteMesa(mesaAtual) || (sessaoAtual ? sessaoAtual.usuario : 'Equipe');
+
+      document.getElementById('titulo-mesa-atual').textContent = 'Mesa ' + mesaAtual + (clienteAtual ? ' · ' + clienteAtual : '');
+      document.getElementById('comanda-atendente-fixo').textContent = 'Atendente da mesa: ' + atendenteAtual;
+      document.getElementById('input-cliente-mesa').value = clienteAtual;
+
+      var lista = document.getElementById('lista-itens-comanda');
+      lista.innerHTML = '';
+
+      if (!m.itens || m.itens.length === 0) {
+        lista.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; padding:8px 0;">Nenhum item lancado nesta mesa.</div>';
+      } else {
+        m.itens.forEach(function(it) {
+          var sub = Number(it.subtotal !== undefined ? it.subtotal : (Number(it.qtd || 0) * Number(it.preco || 0)));
+          var div = document.createElement('div');
+          div.className = 'comanda-item';
+          div.innerHTML =
+            '<div class="item-info">' +
+              '<div class="item-nome">' + escaparHtml(it.nome) + '</div>' +
+              '<div class="item-detalhe">' + it.qtd + 'x ' + formatarMoeda(it.preco) + '</div>' +
+            '</div>' +
+            '<span class="item-sub">' + formatarMoeda(sub) + '</span>' +
+            '<button type="button" class="btn-rem" onclick="removerItemDaMesa(\'' + escaparHtml(it.id) + '\')">X</button>';
+          lista.appendChild(div);
+        });
+      }
+
+      var tot = obterTotaisComandaAtual(m);
+      var boxParciais = document.getElementById('resumo-parciais-comanda');
+      if (tot.pagoParcial > 0) {
+        var linhasHtml = tot.pagos.map(function(pg) {
+          return '• ' + escaparHtml(pg.cliente || 'Cliente') + ' (' + escaparHtml(pg.forma || 'Dinheiro') + '): ' + formatarMoeda(pg.valor);
+        }).join('<br>');
+        boxParciais.style.display = 'block';
+        boxParciais.innerHTML =
+          '<div class="resumo-parciais-linha"><span>Consumo total da mesa:</span><strong>' + formatarMoeda(tot.bruto) + '</strong></div>' +
+          '<div class="resumo-parciais-linha" style="color:var(--green);"><span>Ja pago em parcial (no caixa):</span><strong>- ' + formatarMoeda(tot.pagoParcial) + '</strong></div>' +
+          '<div class="resumo-parciais-lista">' + linhasHtml + '</div>';
+        document.getElementById('label-total-comanda').textContent = 'SALDO RESTANTE A PAGAR';
+      } else {
+        boxParciais.style.display = 'none';
+        boxParciais.innerHTML = '';
+        document.getElementById('label-total-comanda').textContent = 'TOTAL A PAGAR NA MESA';
+      }
+
+      document.getElementById('comanda-total').textContent = formatarMoeda(tot.saldo);
+    }
+
+    function salvarClienteDaMesa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var nomeCliente = limparTextoClienteUI(document.getElementById('input-cliente-mesa').value);
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      mostrarLoading('Salvando cliente...');
+      google.script.run
+        .withSuccessHandler(function(novasMesas) {
+          esconderLoading();
+          mesas = novasMesas || mesas;
+          if (nomeCliente && !atendentesPorMesa[mesaAtual] && sessaoAtual && sessaoAtual.usuario) {
+            atendentesPorMesa[mesaAtual] = sessaoAtual.usuario;
+          }
+          renderizarComanda();
+          renderizarMesas();
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '👤',
+            titulo: 'Cliente salvo',
+            mensagem: nomeCliente ? ('Cliente "' + nomeCliente + '" vinculado a Mesa ' + mesaAtual + '.') : ('Nome do cliente removido da Mesa ' + mesaAtual + '.')
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao salvar cliente',
+            mensagem: err.message || 'Falha ao atualizar cliente.'
+          });
+        })
+        .atualizarClienteMesa(mesaAtual, nomeCliente, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function adicionarItemNaMesa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var prodId = document.getElementById('select-produto').value;
+      var qtd = parseInt(document.getElementById('input-qtd').value, 10) || 1;
+      var nomeCliente = limparTextoClienteUI(document.getElementById('input-cliente-mesa').value);
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+
+      var prod = produtos.find(function(p) { return String(p.id) === String(prodId); });
+      if (!prod) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🛒',
+          titulo: 'Selecione um produto',
+          mensagem: 'Escolha um produto valido antes de adicionar.'
+        });
+        return;
+      }
+
+      var disp = Number(prod.estoqueDisponivel !== undefined ? prod.estoqueDisponivel : (prod.estoque || 0));
+      if (disp <= 0) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '📦',
+          titulo: 'Estoque esgotado',
+          mensagem: 'O produto "' + prod.nome + '" nao possui unidades disponiveis no estoque.'
+        });
+        return;
+      }
+
+      if (qtd > disp) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '📦',
+          titulo: 'Quantidade acima do estoque',
+          mensagem: 'Disponivel para "' + prod.nome + '": ' + disp + ' unidade(s).'
+        });
+        return;
+      }
+
+      if (!atendentesPorMesa[mesaAtual] && sessaoAtual && sessaoAtual.usuario) {
+        atendentesPorMesa[mesaAtual] = sessaoAtual.usuario;
+      }
+
+      mostrarLoading('Adicionando item...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (res && res.mesas) mesas = res.mesas;
+          if (res && res.produtos) produtos = res.produtos;
+          preencherSelectProdutos();
+          document.getElementById('input-qtd').value = 1;
+          renderizarComanda();
+          renderizarMesas();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Nao foi possivel adicionar',
+            mensagem: err.message || 'Erro ao adicionar item.'
+          });
+        })
+        .adicionarItemMesa(mesaAtual, prod, qtd, nomeCliente, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function removerItemDaMesa(prodId) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var m = mesas[mesaAtual] || { itens: [] };
+      var item = (m.itens || []).find(function(it) { return String(it.id) === String(prodId); });
+      if (!item) return;
+
+      itemPendenteRemocaoId = String(item.id);
+      itemPendenteRemocaoNome = String(item.nome || 'Item');
+
+      document.getElementById('remocao-item-descricao').textContent =
+        'Tem certeza que deseja remover ' + item.qtd + 'x "' + itemPendenteRemocaoNome + '" da Mesa ' + mesaAtual + '?';
+      document.getElementById('input-justificativa-remocao').value = '';
+      abrirModal('modal-confirmar-remocao');
+      setTimeout(function() {
+        var inp = document.getElementById('input-justificativa-remocao');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function fecharModalRemocaoItem() {
+      itemPendenteRemocaoId = null;
+      itemPendenteRemocaoNome = '';
+      document.getElementById('input-justificativa-remocao').value = '';
+      fecharModal('modal-confirmar-remocao');
+    }
+
+    function confirmarRemocaoItemComJustificativa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!itemPendenteRemocaoId) return;
+
+      var justificativa = String(document.getElementById('input-justificativa-remocao').value || '').trim();
+      if (!justificativa) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '✍️',
+          titulo: 'Justificativa obrigatoria',
+          mensagem: 'Informe o motivo da remocao do item antes de confirmar.'
+        });
+        return;
+      }
+
+      var prodId = itemPendenteRemocaoId;
+      var nomeCliente = limparTextoClienteUI(document.getElementById('input-cliente-mesa').value);
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+
+      fecharModalRemocaoItem();
+      mostrarLoading('Removendo item...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (res && res.mesas) mesas = res.mesas;
+          if (res && res.produtos) produtos = res.produtos;
+          preencherSelectProdutos();
+          renderizarComanda();
+          renderizarMesas();
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '🗑️',
+            titulo: 'Item removido',
+            mensagem: 'Item removido da Mesa ' + mesaAtual + '.\nJustificativa: ' + justificativa
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao remover',
+            mensagem: err.message || 'Falha ao remover item.'
+          });
+        })
+        .removerItemMesa(mesaAtual, prodId, nomeCliente, op, justificativa, CODIGO_CLIENTE_DEMO);
+    }
+
+    function abrirModalPagamentoParcial() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!exigirCaixaAbertoOuAbrirModal_()) return;
+      var m = mesas[mesaAtual];
+      if (!m || !m.itens || m.itens.length === 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🍽️',
+          titulo: 'Mesa sem itens',
+          mensagem: 'Adicione itens na mesa antes de registrar pagamento parcial.'
+        });
+        return;
+      }
+      var tot = obterTotaisComandaAtual(m);
+      if (tot.saldo <= 0.009) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '✅',
+          titulo: 'Saldo ja quitado',
+          mensagem: 'Todo o consumo da mesa ja foi pago em parciais. Clique em "Fechar Mesa / Receber" para concluir.'
+        });
+        return;
+      }
+
+      formaPagamentoParcial = 'Dinheiro';
+      ultimoPayloadPixParcial = '';
+      document.querySelectorAll('#pg-grid-parcial .pg-btn').forEach(function(b, idx) {
+        b.classList.toggle('active', idx === 0);
+      });
+
+      document.getElementById('modal-parcial-titulo').textContent = 'Pagamento Parcial · Mesa ' + mesaAtual;
+      document.getElementById('modal-parcial-saldo-atual').textContent = formatarMoeda(tot.saldo);
+      document.getElementById('modal-parcial-consumo-info').textContent =
+        'Consumo bruto: ' + formatarMoeda(tot.bruto) + ' · Ja pago parcial: ' + formatarMoeda(tot.pagoParcial);
+      document.getElementById('parcial-cliente-nome').value = '';
+      document.getElementById('parcial-valor-pago').value = '';
+      document.getElementById('parcial-recebido-mao').value = '';
+      document.getElementById('grupo-parcial-recebido-mao').style.display = 'block';
+      document.getElementById('pix-qr-parcial-container').style.display = 'none';
+
+      onAlterarPagamentoParcial();
+      abrirModal('modal-parcial-mesa');
+    }
+
+    function selecionarFormaParcial(forma, btnEl) {
+      formaPagamentoParcial = forma;
+      document.querySelectorAll('#pg-grid-parcial .pg-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('grupo-parcial-recebido-mao').style.display = (forma === 'Dinheiro') ? 'block' : 'none';
+      onAlterarPagamentoParcial();
+    }
+
+    function onAlterarPagamentoParcial() {
+      var m = mesas[mesaAtual] || { itens: [], pagosParciais: [] };
+      var tot = obterTotaisComandaAtual(m);
+      var valPago = parsePrecoBR_(document.getElementById('parcial-valor-pago').value);
+      var recebidoMao = parsePrecoBR_(document.getElementById('parcial-recebido-mao').value);
+      var statusBox = document.getElementById('status-acerto-parcial');
+      var pixBox = document.getElementById('pix-qr-parcial-container');
+
+      ultimoPayloadPixParcial = '';
+      if (pixBox) pixBox.style.display = 'none';
+
+      if (valPago <= 0) {
+        statusBox.style.color = 'var(--text-muted)';
+        statusBox.textContent = 'Informe o valor pago pela pessoa que esta saindo.';
+        return;
+      }
+
+      if (valPago > tot.saldo + 0.009) {
+        statusBox.style.color = 'var(--red)';
+        statusBox.textContent = 'Valor excede o saldo restante da mesa (' + formatarMoeda(tot.saldo) + ').';
+        return;
+      }
+
+      var restanteApos = Math.max(0, Number((tot.saldo - valPago).toFixed(2)));
+      var trocoTexto = '';
+      if (formaPagamentoParcial === 'Dinheiro' && recebidoMao > valPago + 0.009) {
+        trocoTexto = ' · Troco: ' + formatarMoeda(recebidoMao - valPago);
+      }
+
+      statusBox.style.color = 'var(--green)';
+      statusBox.textContent = 'Entra no caixa: ' + formatarMoeda(valPago) + ' · Novo saldo da mesa: ' + formatarMoeda(restanteApos) + trocoTexto;
+    }
+
+    function copiarPixParcial() {
+      mostrarAvisoModal({
+        tipo: 'alerta',
+        icone: '🧪',
+        titulo: 'Modo demonstracao',
+        mensagem: 'Geracao e copia de Pix ocultas neste ambiente de demonstracao.'
+      });
+    }
+
+    function confirmarPagamentoParcial() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var m = mesas[mesaAtual];
+      if (!m || !m.itens || m.itens.length === 0) return;
+      var tot = obterTotaisComandaAtual(m);
+
+      var nomePag = limparTextoClienteUI(document.getElementById('parcial-cliente-nome').value) || 'Cliente Parcial';
+      var valPago = parsePrecoBR_(document.getElementById('parcial-valor-pago').value);
+      var recMaoRaw = String(document.getElementById('parcial-recebido-mao').value || '').trim();
+      var recMao = recMaoRaw !== '' ? parsePrecoBR_(recMaoRaw) : null;
+
+      if (valPago <= 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '💸',
+          titulo: 'Valor obrigatorio',
+          mensagem: 'Digite o valor do pagamento parcial.'
+        });
+        return;
+      }
+
+      if (valPago > tot.saldo + 0.009) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '⚠️',
+          titulo: 'Valor acima do saldo',
+          mensagem: 'O pagamento parcial nao pode ultrapassar o saldo restante de ' + formatarMoeda(tot.saldo) + '.'
+        });
+        return;
+      }
+
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : '';
+      mostrarLoading('Lancando pagamento parcial...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (res && res.mesas) mesas = res.mesas;
+          if (res && res.produtos) produtos = res.produtos;
+          fecharModal('modal-parcial-mesa');
+          renderizarComanda();
+          renderizarMesas();
+
+          var pInfo = (res && res.parcial) ? res.parcial : {};
+          var msg = 'Pagador: ' + (pInfo.clientePagador || nomePag) +
+                    '\nForma: ' + (pInfo.forma || formaPagamentoParcial) +
+                    '\nValor lancado no caixa: ' + formatarMoeda(pInfo.valorPago !== undefined ? pInfo.valorPago : valPago) +
+                    (Number(pInfo.troco || 0) > 0 ? '\nTroco: ' + formatarMoeda(pInfo.troco) : '') +
+                    '\nSaldo restante na mesa: ' + formatarMoeda(pInfo.saldoRestante !== undefined ? pInfo.saldoRestante : Math.max(0, tot.saldo - valPago));
+
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '💸',
+            titulo: 'Pagamento Parcial Registrado!',
+            mensagem: msg
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro no pagamento parcial',
+            mensagem: err.message || 'Falha ao registrar pagamento parcial.'
+          });
+        })
+        .registrarPagamentoParcialMesa(mesaAtual, {
+          clientePagador: nomePag,
+          valorPago: valPago,
+          forma: formaPagamentoParcial,
+          valorRecebidoEmMao: recMao,
+          usuarioOperador: op,
+          perfilOperador: perfil
+        }, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function adicionarLinhaPagamento(tipo, clienteInicial, valorInicial) {
+      var containerId = tipo === 'PIX' ? 'lista-pag-pix' : (tipo === 'DINHEIRO' ? 'lista-pag-dinheiro' : 'lista-pag-cartao');
+      var placeholderCliente = tipo === 'PIX' ? 'Quem pagou Pix?' : (tipo === 'DINHEIRO' ? 'Quem pagou Dinheiro?' : 'Quem pagou Cartao?');
+      var container = document.getElementById(containerId);
+      if (!container) return;
+
+      var valFmt = '';
+      if (valorInicial !== undefined && valorInicial !== null && String(valorInicial).trim() !== '') {
+        valFmt = formatarCentavosAoDigitar_(
+          typeof valorInicial === 'number' ? Math.round(valorInicial * 100) : valorInicial
+        );
+      }
+
+      var idx = container.children.length + 1;
+      var div = document.createElement('div');
+      div.className = 'linha-pagamento-cliente';
+      div.setAttribute('data-tipo-pag', tipo);
+      div.innerHTML =
+        '<input type="text" class="form-control pg-linha-cliente" placeholder="' + placeholderCliente + ' (#' + idx + ')" value="' + escaparHtml(clienteInicial || '') + '" oninput="atualizarCalculoFechamento()">' +
+        '<input type="text" inputmode="numeric" class="form-control pg-linha-valor campo-moeda" placeholder="0,00" value="' + escaparHtml(valFmt) + '">' +
+        '<button type="button" class="btn-mini-rem" onclick="removerLinhaPagamento(this)">X</button>';
+      container.appendChild(div);
+      atualizarCalculoFechamento();
+    }
+
+    function removerLinhaPagamento(btnEl) {
+      var linha = btnEl && btnEl.parentElement;
+      if (!linha || !linha.parentElement) return;
+      var pai = linha.parentElement;
+      if (pai.children.length <= 1) {
+        var inpCli = linha.querySelector('.pg-linha-cliente');
+        var inpVal = linha.querySelector('.pg-linha-valor');
+        if (inpCli) inpCli.value = '';
+        if (inpVal) inpVal.value = '';
+        atualizarCalculoFechamento();
+        return;
+      }
+      linha.remove();
+      atualizarCalculoFechamento();
+    }
+
+    function somarLinhasPagamento(tipo) {
+      var containerId = tipo === 'PIX' ? 'lista-pag-pix' : (tipo === 'DINHEIRO' ? 'lista-pag-dinheiro' : 'lista-pag-cartao');
+      var container = document.getElementById(containerId);
+      if (!container) return { total: 0, linhas: [] };
+
+      var total = 0;
+      var linhas = [];
+      container.querySelectorAll('.linha-pagamento-cliente').forEach(function(el, idx) {
+        var cli = limparTextoClienteUI(el.querySelector('.pg-linha-cliente').value) || ('Cliente ' + (idx + 1));
+        var val = parsePrecoBR_(el.querySelector('.pg-linha-valor').value);
+        if (val > 0) {
+          total = Number((total + val).toFixed(2));
+          linhas.push({ cliente: cli, valor: val });
+        }
+      });
+      return { total: total, linhas: linhas };
+    }
+
+    function abrirModalFecharMesa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!exigirCaixaAbertoOuAbrirModal_()) return;
+      var m = mesas[mesaAtual];
+      if (!m || !m.itens || m.itens.length === 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🍽️',
+          titulo: 'Mesa vazia',
+          mensagem: 'A mesa nao possui itens para fechar.'
+        });
+        return;
+      }
+
+      var tot = obterTotaisComandaAtual(m);
+
+      document.getElementById('modal-fechar-titulo').textContent = 'Fechar Mesa ' + mesaAtual;
+      document.getElementById('modal-total-pagar').textContent = formatarMoeda(tot.saldo);
+      document.getElementById('modal-fechar-parciais-info').textContent =
+        tot.pagoParcial > 0
+          ? ('Consumo bruto: ' + formatarMoeda(tot.bruto) + ' · Ja pago parcial: ' + formatarMoeda(tot.pagoParcial))
+          : '';
+
+      document.getElementById('lista-pag-pix').innerHTML = '';
+      document.getElementById('lista-pag-dinheiro').innerHTML = '';
+      document.getElementById('lista-pag-cartao').innerHTML = '';
+      document.getElementById('lista-fiados-fechamento').innerHTML = '';
+
+      adicionarLinhaPagamento('PIX', '', '');
+      adicionarLinhaPagamento('DINHEIRO', '', '');
+      adicionarLinhaPagamento('CARTAO', '', '');
+
+      if (tot.saldo <= 0.009) {
+        document.querySelector('#lista-pag-dinheiro .pg-linha-valor').value = '0,00';
+      }
+
+      document.getElementById('pix-qr-container').style.display = 'none';
+      ultimoPayloadPix = '';
+      atualizarCalculoFechamento();
+      abrirModal('modal-fechar');
+    }
+
+    function adicionarLinhaFiadoFechamento(clienteInicial, valorInicial, obsInicial) {
+      var m = mesas[mesaAtual] || {};
+      var cliPadrao = clienteInicial !== undefined ? clienteInicial : limparTextoClienteUI(m.cliente);
+      var container = document.getElementById('lista-fiados-fechamento');
+      var idx = container.children.length + 1;
+
+      var valFmt = '';
+      if (valorInicial !== undefined && valorInicial !== null && String(valorInicial).trim() !== '') {
+        valFmt = formatarCentavosAoDigitar_(
+          typeof valorInicial === 'number' ? Math.round(valorInicial * 100) : valorInicial
+        );
+      }
+
+      var div = document.createElement('div');
+      div.className = 'fiado-linha-item';
+      div.innerHTML =
+        '<div class="fiado-linha-topo">' +
+          '<span>Fiado #' + idx + '</span>' +
+          '<button type="button" class="btn-mini-rem" onclick="removerLinhaFiadoFechamento(this)">Remover</button>' +
+        '</div>' +
+        '<div class="form-group" style="margin-bottom:8px;">' +
+          '<label style="font-size:0.78rem;">Nome do Cliente</label>' +
+          '<input type="text" class="form-control fiado-cli-input" placeholder="Ex: Joao Silva" value="' + escaparHtml(cliPadrao) + '" oninput="atualizarCalculoFechamento()">' +
+        '</div>' +
+        '<div class="row-2" style="margin-bottom:0;">' +
+          '<div class="form-group" style="margin-bottom:0;">' +
+            '<label style="font-size:0.78rem;">Valor no Fiado (R$)</label>' +
+            '<input type="text" inputmode="numeric" class="form-control fiado-val-input campo-moeda" placeholder="0,00" value="' + escaparHtml(valFmt) + '">' +
+          '</div>' +
+          '<div class="form-group" style="margin-bottom:0;">' +
+            '<label style="font-size:0.78rem;">Observacao (opcional)</label>' +
+            '<input type="text" class="form-control fiado-obs-input" placeholder="Ex: Paga sexta" value="' + escaparHtml(obsInicial || '') + '">' +
+          '</div>' +
+        '</div>';
+
+      container.appendChild(div);
+      atualizarCalculoFechamento();
+    }
+
+    function removerLinhaFiadoFechamento(btnEl) {
+      var item = btnEl && btnEl.parentElement && btnEl.parentElement.parentElement;
+      if (item) item.remove();
+      atualizarCalculoFechamento();
+    }
+
+    function obterLinhasFiadoFechamento() {
+      var linhas = [];
+      document.querySelectorAll('#lista-fiados-fechamento .fiado-linha-item').forEach(function(el) {
+        var cli = limparTextoClienteUI(el.querySelector('.fiado-cli-input').value);
+        var val = parsePrecoBR_(el.querySelector('.fiado-val-input').value);
+        var obs = String(el.querySelector('.fiado-obs-input').value || '').trim();
+        if (val > 0 || cli || obs) {
+          linhas.push({ cliente: cli, valor: val, observacao: obs });
+        }
+      });
+      return linhas;
+    }
+
+    function atualizarCalculoFechamento() {
+      var m = mesas[mesaAtual] || { itens: [], pagosParciais: [] };
+      var tot = obterTotaisComandaAtual(m);
+      var totalMesa = tot.saldo;
+
+      var pixObj = somarLinhasPagamento('PIX');
+      var dinObj = somarLinhasPagamento('DINHEIRO');
+      var carObj = somarLinhasPagamento('CARTAO');
+
+      var pix = pixObj.total;
+      var dinheiroEntregue = dinObj.total;
+      var cartao = carObj.total;
+
+      var linhasFiado = obterLinhasFiadoFechamento();
+      var totalFiado = 0;
+      linhasFiado.forEach(function(f) { totalFiado += Number(f.valor || 0); });
+      totalFiado = Number(totalFiado.toFixed(2));
+
+      var pagosSemDinheiro = Number((pix + cartao + totalFiado).toFixed(2));
+      var dinheiroNecessario = Math.max(0, Number((totalMesa - pagosSemDinheiro).toFixed(2)));
+      var troco = dinheiroEntregue > dinheiroNecessario + 0.009
+        ? Number((dinheiroEntregue - dinheiroNecessario).toFixed(2))
+        : 0;
+      var dinheiroEfetivo = Math.min(dinheiroEntregue, dinheiroNecessario);
+      var totalCoberto = Number((pix + dinheiroEfetivo + cartao + totalFiado).toFixed(2));
+      var falta = Math.max(0, Number((totalMesa - totalCoberto).toFixed(2)));
+
+      var pixBox = document.getElementById('pix-qr-container');
+      ultimoPayloadPix = '';
+      if (pixBox) pixBox.style.display = 'none';
+
+      var statusEl = document.getElementById('status-acerto-mesa');
+      if (falta > 0.009) {
+        statusEl.style.color = 'var(--red)';
+        statusEl.textContent = 'Falta cobrir: ' + formatarMoeda(falta);
+      } else if (troco > 0.009) {
+        statusEl.style.color = 'var(--green)';
+        statusEl.textContent = 'Valor conferido · Troco: ' + formatarMoeda(troco);
+      } else {
+        statusEl.style.color = 'var(--green)';
+        statusEl.textContent = 'Valor conferido · Sem troco';
+      }
+    }
+
+    function confirmarFechamentoDividido() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var m = mesas[mesaAtual];
+      if (!m || !m.itens || m.itens.length === 0) return;
+
+      var tot = obterTotaisComandaAtual(m);
+      var totalMesa = tot.saldo;
+
+      var pixObj = somarLinhasPagamento('PIX');
+      var dinObj = somarLinhasPagamento('DINHEIRO');
+      var carObj = somarLinhasPagamento('CARTAO');
+
+      var pix = pixObj.total;
+      var dinheiroEntregue = dinObj.total;
+      var cartao = carObj.total;
+
+      var linhasFiadoRaw = obterLinhasFiadoFechamento();
+      var fiadosValidos = [];
+      var totalFiado = 0;
+
+      for (var i = 0; i < linhasFiadoRaw.length; i++) {
+        var itemF = linhasFiadoRaw[i];
+        if (itemF.valor > 0 && !itemF.cliente) {
+          mostrarAvisoModal({
+            tipo: 'alerta',
+            icone: '📒',
+            titulo: 'Nome obrigatorio no fiado',
+            mensagem: 'Informe o nome do cliente para o lancamento no fiado.'
+          });
           return;
         }
-        aplicarDimensoesFrame();
-        if (hubScreen) hubScreen.style.display = 'none';
-        if (appStage) appStage.style.display = 'block';
-        if (frame && frame.src !== urlFinal) {
-          frame.src = urlFinal;
+        if (itemF.valor > 0) {
+          fiadosValidos.push({
+            cliente: itemF.cliente,
+            valor: itemF.valor,
+            observacao: itemF.observacao
+          });
+          totalFiado = Number((totalFiado + itemF.valor).toFixed(2));
         }
       }
 
-      if (btnAbrir) {
-        btnAbrir.addEventListener('click', abrirSistemaNoFrame);
+      var pagosSemDinheiro = Number((pix + cartao + totalFiado).toFixed(2));
+      var dinheiroNecessario = Math.max(0, Number((totalMesa - pagosSemDinheiro).toFixed(2)));
+      var dinheiroEfetivo = Math.min(dinheiroEntregue, dinheiroNecessario);
+      var totalCoberto = Number((pix + dinheiroEfetivo + cartao + totalFiado).toFixed(2));
+
+      if (totalCoberto + 0.009 < totalMesa) {
+        var falta = Number((totalMesa - totalCoberto).toFixed(2));
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '💰',
+          titulo: 'Valor insuficiente',
+          mensagem: 'Ainda falta cobrir ' + formatarMoeda(falta) + ' para fechar a mesa.'
+        });
+        return;
       }
 
-      if (btnVoltar) {
-        btnVoltar.addEventListener('click', function () {
-          if (appStage) appStage.style.display = 'none';
-          if (hubScreen) hubScreen.style.display = 'flex';
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : '';
+      mostrarLoading('Fechando mesa...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (res && res.mesas) mesas = res.mesas;
+          if (res && res.produtos) produtos = res.produtos;
+          delete atendentesPorMesa[mesaAtual];
+          preencherSelectProdutos();
+          fecharModal('modal-fechar');
+          exibirResumoVenda(res && res.resumo ? res.resumo : null);
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao fechar mesa',
+            mensagem: err.message || 'Falha ao fechar a mesa.'
+          });
+        })
+        .fecharMesaDividida(mesaAtual, {
+          pix: pix,
+          dinheiro: dinheiroEntregue,
+          cartao: cartao,
+          fiados: fiadosValidos,
+          clienteMesa: limparTextoClienteUI(m.cliente),
+          usuarioOperador: op,
+          perfilOperador: perfil
+        }, CODIGO_CLIENTE_DEMO);
+    }
+
+    function exibirResumoVenda(resumo) {
+      if (!resumo) {
+        renderizarMesas();
+        irParaTela('mesas');
+        return;
+      }
+
+      var linhas = [];
+      linhas.push(NOME_SISTEMA_EXIBICAO);
+      linhas.push('Mesa: ' + resumo.mesa + ' | ' + resumo.data + ' ' + resumo.hora);
+      if (resumo.clienteMesa) linhas.push('Cliente: ' + resumo.clienteMesa);
+      linhas.push('--------------------------------');
+
+      (resumo.itens || []).forEach(function(it) {
+        var sub = Number(it.subtotal !== undefined ? it.subtotal : (Number(it.qtd || 0) * Number(it.preco || 0)));
+        linhas.push(it.qtd + 'x ' + it.nome + ' = ' + formatarMoeda(sub));
+      });
+
+      linhas.push('--------------------------------');
+      if (Number(resumo.totalPagoParcial || 0) > 0) {
+        linhas.push('Consumo bruto: ' + formatarMoeda(resumo.totalBruto));
+        linhas.push('Pago parcial antes: -' + formatarMoeda(resumo.totalPagoParcial));
+      }
+      linhas.push('SALDO FECHADO: ' + formatarMoeda(resumo.total));
+
+      if (Number(resumo.pix || 0) > 0) linhas.push('Pix: ' + formatarMoeda(resumo.pix));
+      if (Number(resumo.dinheiro || 0) > 0) linhas.push('Dinheiro: ' + formatarMoeda(resumo.dinheiro));
+      if (Number(resumo.troco || 0) > 0) linhas.push('Troco: ' + formatarMoeda(resumo.troco));
+      if (Number(resumo.cartao || 0) > 0) linhas.push('Cartão: ' + formatarMoeda(resumo.cartao));
+
+      if (Array.isArray(resumo.fiados) && resumo.fiados.length > 0) {
+        resumo.fiados.forEach(function(f) {
+          linhas.push('Fiado (' + f.cliente + '): ' + formatarMoeda(f.valor) + (f.observacao ? ' [' + f.observacao + ']' : ''));
         });
       }
 
-      var isStandalone =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true;
+      ultimoReciboTexto = linhas.join('\n');
+      document.getElementById('conteudo-recibo-texto').textContent = ultimoReciboTexto;
+      abrirModal('modal-resumo');
+    }
 
-      if (isStandalone && montarUrlDestino() && codigo) {
-        abrirSistemaNoFrame();
+    function enviarReciboCliente() {
+      if (!ultimoReciboTexto) return;
+      var url = 'https://wa.me/?text=' + encodeURIComponent(ultimoReciboTexto);
+      window.open(url, '_blank');
+    }
+
+    function gerarReciboPdf() {
+      if (!ultimoReciboTexto) return;
+      var win = window.open('', '_blank', 'width=420,height=640');
+      if (!win) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '📄',
+          titulo: 'Pop-up bloqueado',
+          mensagem: 'Permita pop-ups no navegador para gerar o PDF do recibo.'
+        });
+        return;
       }
+      win.document.write(
+        '<html><head><title>Recibo - ' + escaparHtml(NOME_SISTEMA_EXIBICAO) + '</title>' +
+        '<style>body{font-family:monospace;padding:20px;white-space:pre-wrap;line-height:1.5;}</style></head>' +
+        '<body>' + escaparHtml(ultimoReciboTexto) +
+        '<script>window.onload=function(){window.print();};<\/script></body></html>'
+      );
+      win.document.close();
+    }
+
+    function concluirERetornarMesas() {
+      fecharModal('modal-resumo');
+      renderizarMesas();
+      irParaTela('mesas');
+    }
+
+    function carregarFiados() {
+      mostrarLoading('Carregando fiados...');
+      google.script.run
+        .withSuccessHandler(function(lista) {
+          esconderLoading();
+          fiados = Array.isArray(lista) ? lista : [];
+          renderizarFiados();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao carregar fiados',
+            mensagem: err.message || 'Falha ao buscar fiados.'
+          });
+        })
+        .obterFiadosAbertos();
+    }
+
+    function renderizarFiados() {
+      var termo = String(document.getElementById('busca-fiado').value || '').trim().toLowerCase();
+      var filtrados = fiados.filter(function(f) {
+        if (!termo) return true;
+        return String(f.cliente || '').toLowerCase().indexOf(termo) !== -1 ||
+               String(f.observacao || '').toLowerCase().indexOf(termo) !== -1 ||
+               String(f.mesa || '').toLowerCase().indexOf(termo) !== -1;
+      });
+
+      var totalAberto = filtrados.reduce(function(acc, f) { return acc + Number(f.total || 0); }, 0);
+      document.getElementById('fiado-total-aberto').textContent = formatarMoeda(totalAberto);
+
+      var container = document.getElementById('lista-fiados');
+      container.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        container.innerHTML = '<div class="card-box" style="text-align:center; color:var(--text-muted);">Nenhum cliente no fiado.</div>';
+        return;
+      }
+
+      filtrados.forEach(function(f) {
+        var itensTxt = (Array.isArray(f.itens) && f.itens.length > 0)
+          ? f.itens.map(function(it) { return it.qtd + 'x ' + it.nome; }).join(', ')
+          : 'Itens registrados na comanda';
+
+        var div = document.createElement('div');
+        div.className = 'fiado-card';
+        div.innerHTML =
+          '<div class="fiado-topo">' +
+            '<div>' +
+              '<div class="fiado-cliente">' + escaparHtml(f.cliente) + '</div>' +
+              '<div class="fiado-meta">Mesa ' + escaparHtml(f.mesa) + ' · ' + escaparHtml(f.data) + ' ' + escaparHtml(f.hora) + '</div>' +
+              (f.observacao ? '<div class="fiado-obs-tag">Obs: ' + escaparHtml(f.observacao) + '</div>' : '') +
+            '</div>' +
+            '<div class="fiado-valor">' + formatarMoeda(f.total) + '</div>' +
+          '</div>' +
+          '<div class="fiado-itens">' + escaparHtml(itensTxt) + '</div>' +
+          '<div class="fiado-acoes">' +
+            '<button type="button" class="btn btn-gold" onclick="abrirModalQuitarFiado(\'' + escaparHtml(f.id) + '\', false)">Abater Parte</button>' +
+            '<button type="button" class="btn btn-green" onclick="abrirModalQuitarFiado(\'' + escaparHtml(f.id) + '\', true)">Quitar Tudo</button>' +
+          '</div>';
+        container.appendChild(div);
+      });
+    }
+
+    function abrirModalQuitarFiado(idFiado, quitarTotal) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!exigirCaixaAbertoOuAbrirModal_()) return;
+      var f = fiados.find(function(x) { return String(x.id) === String(idFiado); });
+      if (!f) return;
+
+      fiadoSelecionadoId = f.id;
+      saldoFiadoSelecionado = Number(f.total || 0);
+      formaPagamentoQuitacao = 'Dinheiro';
+
+      document.querySelectorAll('#modal-quitar-fiado .pg-btn').forEach(function(b, idx) {
+        b.classList.toggle('active', idx === 0);
+      });
+
+      document.getElementById('titulo-modal-fiado').textContent = quitarTotal ? 'Quitar Fiado Total' : 'Abater Parte do Fiado';
+      document.getElementById('quitar-fiado-info').textContent = 'Cliente: ' + f.cliente + ' (Mesa ' + f.mesa + ')';
+      document.getElementById('quitar-fiado-valor').textContent = formatarMoeda(saldoFiadoSelecionado);
+
+      var inpVal = document.getElementById('valor-abatimento-fiado');
+      inpVal.value = quitarTotal ? saldoFiadoSelecionado.toFixed(2).replace('.', ',') : '';
+      inpVal.readOnly = Boolean(quitarTotal);
+
+      onAlterarValorAbateFiado();
+      abrirModal('modal-quitar-fiado');
+    }
+
+    function selecionarPagamentoQuitacao(forma, btnEl) {
+      formaPagamentoQuitacao = forma;
+      document.querySelectorAll('#modal-quitar-fiado .pg-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+      onAlterarValorAbateFiado();
+    }
+
+    function onAlterarValorAbateFiado() {
+      var val = parsePrecoBR_(document.getElementById('valor-abatimento-fiado').value);
+      var rest = Math.max(0, Number((saldoFiadoSelecionado - val).toFixed(2)));
+      var prevEl = document.getElementById('preview-restante-fiado');
+      var pixBox = document.getElementById('pix-qr-fiado-container');
+
+      if (val > saldoFiadoSelecionado + 0.009) {
+        prevEl.style.color = 'var(--red)';
+        prevEl.textContent = 'Valor acima do saldo devedor (' + formatarMoeda(saldoFiadoSelecionado) + ').';
+      } else if (val > 0) {
+        prevEl.style.color = rest <= 0.009 ? 'var(--green)' : 'var(--orange)';
+        prevEl.textContent = rest <= 0.009 ? 'Quitara o saldo integralmente.' : ('Saldo restante apos pagamento: ' + formatarMoeda(rest));
+      } else {
+        prevEl.style.color = 'var(--text-muted)';
+        prevEl.textContent = '';
+      }
+
+      ultimoPayloadPixFiado = '';
+      if (pixBox) pixBox.style.display = 'none';
+    }
+
+    function copiarPixFiado() {
+      mostrarAvisoModal({
+        tipo: 'alerta',
+        icone: '🧪',
+        titulo: 'Modo demonstracao',
+        mensagem: 'Geracao e copia de Pix ocultas neste ambiente de demonstracao.'
+      });
+    }
+
+    function confirmarAbateFiado() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var val = parsePrecoBR_(document.getElementById('valor-abatimento-fiado').value);
+      if (val <= 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '💵',
+          titulo: 'Informe o valor',
+          mensagem: 'Digite um valor maior que zero para registrar o pagamento.'
+        });
+        return;
+      }
+      if (val > saldoFiadoSelecionado + 0.009) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '⚠️',
+          titulo: 'Valor excede o saldo',
+          mensagem: 'O valor informado e maior que o saldo devedor de ' + formatarMoeda(saldoFiadoSelecionado) + '.'
+        });
+        return;
+      }
+
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : '';
+      mostrarLoading('Registrando pagamento...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          fecharModal('modal-quitar-fiado');
+          fiados = (res && res.fiados) ? res.fiados : [];
+          renderizarFiados();
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '✅',
+            titulo: 'Pagamento registrado',
+            mensagem: 'Valor recebido (' + formatarMoeda(val) + ' em ' + formaPagamentoQuitacao + ') lancado no caixa.'
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao abater fiado',
+            mensagem: err.message || 'Falha ao registrar pagamento.'
+          });
+        })
+        .abaterFiado(fiadoSelecionadoId, val, formaPagamentoQuitacao, op, CODIGO_CLIENTE_DEMO, perfil);
+    }
+
+    function carregarEstoque() {
+      mostrarLoading('Carregando estoque...');
+      google.script.run
+        .withSuccessHandler(function(data) {
+          esconderLoading();
+          if (data && data.produtos) produtos = data.produtos;
+          if (data && data.mesas) mesas = data.mesas;
+          renderizarEstoque();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro no estoque',
+            mensagem: err.message || 'Falha ao carregar estoque.'
+          });
+        })
+        .carregarDadosIniciais(CODIGO_CLIENTE_DEMO);
+    }
+
+    function limparFiltroEstoque() {
+      document.getElementById('busca-estoque').value = '';
+      document.getElementById('filtro-estoque').value = 'TODOS';
+      renderizarEstoque();
+    }
+
+    function renderizarEstoque() {
+      var termo = String(document.getElementById('busca-estoque').value || '').trim().toLowerCase();
+      var filtro = document.getElementById('filtro-estoque').value;
+
+      var criticosGeral = produtos.filter(function(p) {
+        var est = Number(p.estoque || 0);
+        var min = Number(p.estoqueMinimo !== undefined ? p.estoqueMinimo : 5);
+        return est <= min || est <= 0;
+      });
+
+      document.getElementById('est-total-itens').textContent = String(produtos.length);
+      document.getElementById('est-total-criticos').textContent = String(criticosGeral.length);
+
+      var filtrados = produtos.filter(function(p) {
+        var est = Number(p.estoque || 0);
+        var min = Number(p.estoqueMinimo !== undefined ? p.estoqueMinimo : 5);
+        var isCrit = est <= min || est <= 0;
+        if (filtro === 'CRITICO' && !isCrit) return false;
+        if (termo) {
+          var matchNome = String(p.nome || '').toLowerCase().indexOf(termo) !== -1;
+          var matchCat = String(p.categoria || '').toLowerCase().indexOf(termo) !== -1;
+          if (!matchNome && !matchCat) return false;
+        }
+        return true;
+      });
+
+      var container = document.getElementById('lista-estoque-produtos');
+      container.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        container.innerHTML = '<div class="card-box" style="text-align:center; color:var(--text-muted);">Nenhum produto encontrado com esse filtro.</div>';
+        return;
+      }
+
+      filtrados.forEach(function(p) {
+        var est = Number(p.estoque || 0);
+        var min = Number(p.estoqueMinimo !== undefined ? p.estoqueMinimo : 5);
+        var disp = Number(p.estoqueDisponivel !== undefined ? p.estoqueDisponivel : est);
+        var res = Number(p.reservadoMesas || 0);
+        var isCrit = est <= min || est <= 0;
+
+        var div = document.createElement('div');
+        div.className = 'estoque-card ' + (isCrit ? 'critico' : 'ok');
+        div.innerHTML =
+          '<div style="flex:1; min-width:0;">' +
+            '<div style="font-weight:800; font-size:0.96rem;">' + escaparHtml(p.nome) +
+              (isCrit ? '<span class="badge-status badge-critico">' + (est <= 0 ? 'ZERADO' : 'BAIXO') + '</span>' : '') +
+            '</div>' +
+            '<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">' +
+              escaparHtml(p.categoria || 'Cardápio') + ' · ' + formatarMoeda(p.preco) + ' · Min: ' + min +
+            '</div>' +
+            '<div style="font-size:0.82rem; margin-top:4px; font-weight:700;">' +
+              'Fisico: <span style="color:var(--gold);">' + est + ' un</span> · ' +
+              'Disponivel: <span style="color:var(--green);">' + disp + ' un</span>' +
+              (res > 0 ? ' <span style="color:var(--orange);">(Em mesas: ' + res + ')</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">' +
+            '<button type="button" class="btn btn-gold btn-sm" onclick="abrirModalMovEstoque(\'' + escaparHtml(p.id) + '\')">Repor / Ajustar</button>' +
+            '<button type="button" class="btn btn-sec btn-sm" onclick="abrirModalEditarProduto(\'' + escaparHtml(p.id) + '\')">Editar</button>' +
+            '<button type="button" class="btn-rem" onclick="excluirProdutoDaLista(\'' + escaparHtml(p.id) + '\')">Excluir</button>' +
+          '</div>';
+        container.appendChild(div);
+      });
+    }
+
+    function abrirModalEditarProduto(prodId) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var p = produtos.find(function(x) { return String(x.id) === String(prodId); });
+      if (!p) return;
+
+      produtoEdicaoSelecionadoId = p.id;
+      document.getElementById('edit-prod-id').value = p.id;
+      document.getElementById('edit-prod-nome').value = p.nome || '';
+      document.getElementById('edit-prod-categoria').value = p.categoria || 'Cardápio';
+      document.getElementById('edit-prod-preco').value = Number(p.preco || 0).toFixed(2).replace('.', ',');
+      document.getElementById('edit-prod-minimo').value = Number(p.estoqueMinimo !== undefined ? p.estoqueMinimo : 5);
+      abrirModal('modal-editar-produto');
+    }
+
+    function confirmarEdicaoProduto() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var id = produtoEdicaoSelecionadoId || document.getElementById('edit-prod-id').value;
+      var nome = String(document.getElementById('edit-prod-nome').value || '').trim();
+      var categoria = String(document.getElementById('edit-prod-categoria').value || '').trim();
+      var preco = parsePrecoBR_(document.getElementById('edit-prod-preco').value);
+      var estMin = parseInt(document.getElementById('edit-prod-minimo').value || 5, 10);
+
+      if (!id) return;
+      if (!nome) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🏷️',
+          titulo: 'Nome obrigatorio',
+          mensagem: 'Informe o nome / descricao do produto.'
+        });
+        return;
+      }
+      if (!categoria) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '📂',
+          titulo: 'Categoria obrigatoria',
+          mensagem: 'Informe a categoria do produto.'
+        });
+        return;
+      }
+      if (isNaN(preco) || preco <= 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '💲',
+          titulo: 'Preco invalido',
+          mensagem: 'Informe um preco maior que zero (ex: 7,50).'
+        });
+        return;
+      }
+
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      mostrarLoading('Salvando alteracoes...');
+      google.script.run
+        .withSuccessHandler(function(listaAtualizada) {
+          esconderLoading();
+          produtos = Array.isArray(listaAtualizada) ? listaAtualizada : produtos;
+          fecharModal('modal-editar-produto');
+          produtoEdicaoSelecionadoId = null;
+          preencherSelectProdutos();
+          renderizarEstoque();
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '✅',
+            titulo: 'Produto atualizado',
+            mensagem: 'Dados do produto "' + nome + '" salvos com sucesso.'
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao editar',
+            mensagem: err.message || 'Falha ao salvar alteracoes do produto.'
+          });
+        })
+        .editarProdutoSistema({
+          id: id,
+          nome: nome,
+          categoria: categoria,
+          preco: preco,
+          estoqueMinimo: isNaN(estMin) || estMin < 0 ? 5 : estMin
+        }, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function excluirProdutoDaLista(prodId) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var p = produtos.find(function(x) { return String(x.id) === String(prodId); });
+      if (!p) return;
+
+      mostrarConfirmacaoModal({
+        tipo: 'alerta',
+        icone: '🗑️',
+        titulo: 'Excluir produto?',
+        mensagem: 'Deseja realmente excluir o produto "' + p.nome + '"?',
+        textoConfirmar: 'Excluir',
+        textoCancelar: 'Cancelar',
+        classeConfirmar: 'btn-red',
+        onConfirm: function() {
+          var op = sessaoAtual ? sessaoAtual.usuario : '';
+          mostrarLoading('Excluindo produto...');
+          google.script.run
+            .withSuccessHandler(function(listaAtualizada) {
+              esconderLoading();
+              produtos = Array.isArray(listaAtualizada) ? listaAtualizada : produtos;
+              preencherSelectProdutos();
+              renderizarEstoque();
+              mostrarAvisoModal({
+                tipo: 'sucesso',
+                icone: '🗑️',
+                titulo: 'Produto excluido',
+                mensagem: 'O produto "' + p.nome + '" foi removido.'
+              });
+            })
+            .withFailureHandler(function(err) {
+              esconderLoading();
+              mostrarAvisoModal({
+                tipo: 'erro',
+                icone: '⚠️',
+                titulo: 'Nao foi possivel excluir',
+                mensagem: err.message || 'Falha ao excluir produto.'
+              });
+            })
+            .excluirProdutoSistema(prodId, op, CODIGO_CLIENTE_DEMO);
+        }
+      });
+    }
+
+    function abrirModalMovEstoque(prodId) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var p = produtos.find(function(x) { return String(x.id) === String(prodId); });
+      if (!p) return;
+      produtoEstoqueSelecionadoId = p.id;
+      document.getElementById('titulo-modal-estoque').textContent = 'Estoque · ' + p.nome;
+      document.getElementById('info-prod-estoque').textContent =
+        'Saldo fisico atual: ' + (p.estoque || 0) + ' un · Minimo: ' + (p.estoqueMinimo || 5) + ' un';
+      document.getElementById('est-tipo-mov').value = 'ENTRADA';
+      document.getElementById('est-qtd-mov').value = '';
+      document.getElementById('est-obs-mov').value = '';
+      abrirModal('modal-mov-estoque');
+    }
+
+    function confirmarMovimentacaoEstoque() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!produtoEstoqueSelecionadoId) return;
+      var tipo = document.getElementById('est-tipo-mov').value;
+      var qtd = parseInt(document.getElementById('est-qtd-mov').value, 10);
+      var obs = String(document.getElementById('est-obs-mov').value || '').trim();
+
+      if (isNaN(qtd) || qtd < 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '📦',
+          titulo: 'Quantidade invalida',
+          mensagem: 'Informe uma quantidade valida.'
+        });
+        return;
+      }
+
+      var operador = sessaoAtual ? sessaoAtual.usuario : 'ADM';
+      mostrarLoading('Atualizando estoque...');
+      google.script.run
+        .withSuccessHandler(function(listaAtualizada) {
+          esconderLoading();
+          produtos = Array.isArray(listaAtualizada) ? listaAtualizada : produtos;
+          fecharModal('modal-mov-estoque');
+          preencherSelectProdutos();
+          renderizarEstoque();
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '📦',
+            titulo: 'Estoque atualizado',
+            mensagem: 'Movimentacao registrada com sucesso.'
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao movimentar',
+            mensagem: err.message || 'Falha ao atualizar estoque.'
+          });
+        })
+        .movimentarEstoque(produtoEstoqueSelecionadoId, tipo, qtd, operador, obs, CODIGO_CLIENTE_DEMO);
+    }
+
+    function aoAlterarCategoriaProduto() {
+      var sel = document.getElementById('prod-categoria');
+      var inpCustom = document.getElementById('prod-categoria-custom');
+      inpCustom.style.display = (sel.value === 'OUTRA') ? 'block' : 'none';
+      if (sel.value === 'OUTRA') inpCustom.focus();
+    }
+
+    function salvarNovoProduto() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var nome = String(document.getElementById('prod-nome').value || '').trim();
+      var selCat = document.getElementById('prod-categoria').value;
+      var categoria = selCat === 'OUTRA'
+        ? String(document.getElementById('prod-categoria-custom').value || '').trim()
+        : selCat;
+      var preco = parsePrecoBR_(document.getElementById('prod-preco').value);
+      var estIni = parseInt(document.getElementById('prod-estoque-inicial').value || 0, 10) || 0;
+      var estMin = parseInt(document.getElementById('prod-estoque-minimo').value || 5, 10) || 0;
+
+      if (!nome) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🏷️',
+          titulo: 'Nome obrigatorio',
+          mensagem: 'Informe o nome do produto.'
+        });
+        return;
+      }
+      if (!categoria) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '📂',
+          titulo: 'Categoria obrigatoria',
+          mensagem: 'Selecione ou digite a categoria do produto.'
+        });
+        return;
+      }
+      if (isNaN(preco) || preco <= 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '💲',
+          titulo: 'Preco invalido',
+          mensagem: 'Informe um preco de venda maior que zero (ex: 7,50).'
+        });
+        return;
+      }
+
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      mostrarLoading('Salvando produto...');
+      google.script.run
+        .withSuccessHandler(function(lista) {
+          esconderLoading();
+          produtos = Array.isArray(lista) ? lista : produtos;
+          preencherSelectProdutos();
+          document.getElementById('prod-nome').value = '';
+          document.getElementById('prod-categoria-custom').value = '';
+          document.getElementById('prod-preco').value = '';
+          document.getElementById('prod-estoque-inicial').value = '0';
+          document.getElementById('prod-estoque-minimo').value = '5';
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '✅',
+            titulo: 'Produto cadastrado',
+            mensagem: '"' + nome + '" adicionado ao cardapio e ao estoque.'
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao cadastrar',
+            mensagem: err.message || 'Falha ao salvar produto.'
+          });
+        })
+        .cadastrarProduto(nome, categoria, preco, estIni, estMin, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function carregarCaixa() {
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : '';
+      mostrarLoading('Carregando caixa...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          var r = res || {};
+          document.getElementById('caixa-data').textContent = r.data || '--/--/----';
+          document.getElementById('caixa-dinheiro').textContent = formatarMoeda(r.dinheiro || 0);
+          document.getElementById('caixa-pix').textContent = formatarMoeda(r.pix || 0);
+          document.getElementById('caixa-cartao').textContent = formatarMoeda(r.cartao || 0);
+          document.getElementById('caixa-qtd').textContent = String(r.qtdVendas || 0);
+          document.getElementById('caixa-total-dia').textContent = formatarMoeda(r.totalDia || 0);
+
+          google.script.run
+            .withSuccessHandler(function(status) {
+              esconderLoading();
+              caixaStatusAtual = status || caixaStatusAtual;
+              atualizarBadgeCaixaUI();
+              var infoEl = document.getElementById('caixa-sessao-info');
+              var histEl = document.getElementById('caixa-historico-sessoes');
+              if (status && status.aberto && status.sessao) {
+                infoEl.textContent = 'Sessao aberta: ' + status.sessao.idSessao + ' · Fundo: ' + formatarMoeda(status.sessao.fundoInicial || 0) + ' · Operador: ' + status.sessao.operadorAbertura;
+              } else {
+                infoEl.textContent = 'Nenhuma sessao aberta no momento.';
+              }
+              var hist = (status && Array.isArray(status.historico)) ? status.historico : [];
+              if (hist.length === 0) {
+                histEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">Nenhuma sessao registrada.</div>';
+              } else {
+                histEl.innerHTML = hist.map(function(h) {
+                  var isAb = String(h.status || '').toUpperCase() === 'ABERTO';
+                  return '<div class="relatorio-item"><div><strong>' + escaparHtml(h.idSessao) + '</strong>' +
+                    '<span class="badge-status ' + (isAb ? 'badge-pago' : 'badge-aberto') + '">' + escaparHtml(h.status) + '</span>' +
+                    '<div style="font-size:0.75rem; color:var(--text-muted);">' + escaparHtml(h.data) + ' ' + escaparHtml(h.horaAbertura) + ' · Fundo: ' + formatarMoeda(h.fundoInicial) + '</div></div>' +
+                    '<strong>' + formatarMoeda(isAb ? h.fundoInicial : h.valorContadoFechamento) + '</strong></div>';
+                }).join('');
+              }
+            })
+            .withFailureHandler(function() {
+              esconderLoading();
+            })
+            .obterStatusCaixa(op, perfil, CODIGO_CLIENTE_DEMO);
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro no caixa',
+            mensagem: err.message || 'Falha ao carregar resumo do caixa.'
+          });
+        })
+        .obterResumoCaixaHoje();
+    }
+
+    function carregarRelatorio(dataFiltroOverride) {
+      var paramData = '';
+      if (filtroRelatorioAtual === 'HOJE') {
+        paramData = dataHojeSistema || '';
+      } else if (filtroRelatorioAtual === 'DATA' && (dataFiltroOverride || dataSelecionadaRelatorio)) {
+        var iso = dataFiltroOverride || dataSelecionadaRelatorio;
+        var partes = iso.split('-');
+        if (partes.length === 3) {
+          paramData = partes[2] + '/' + partes[1] + '/' + partes[0];
+        }
+      }
+
+      mostrarLoading('Gerando relatorio...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (!res) return;
+          dataHojeSistema = res.hoje || dataHojeSistema;
+
+          var labelEl = document.getElementById('relatorio-data-label');
+          if (filtroRelatorioAtual === 'HOJE') {
+            labelEl.textContent = 'Hoje (' + (res.hoje || '') + ')';
+          } else if (filtroRelatorioAtual === 'DATA' && paramData) {
+            labelEl.textContent = 'Data: ' + paramData;
+          } else {
+            labelEl.textContent = 'Todo o Periodo';
+          }
+
+          var tv = res.tiposVenda || {};
+          var din = Number(tv.dinheiro || 0);
+          var pix = Number(tv.pix || 0);
+          var car = Number(tv.cartao || 0);
+          var fAber = Number(tv.fiadoAberto || 0);
+          var totalCaixa = Number((din + pix + car).toFixed(2));
+          var totalGeral = Number((totalCaixa + fAber).toFixed(2));
+
+          document.getElementById('rel-dinheiro').textContent = formatarMoeda(din);
+          document.getElementById('rel-pix').textContent = formatarMoeda(pix);
+          document.getElementById('rel-cartao').textContent = formatarMoeda(car);
+          document.getElementById('rel-fiado-aberto').textContent = formatarMoeda(fAber);
+          document.getElementById('rel-total-caixa').textContent = formatarMoeda(totalCaixa);
+          document.getElementById('rel-valor-total').textContent = formatarMoeda(totalGeral);
+
+          vendasRelatorioCache = Array.isArray(res.vendas) ? res.vendas : [];
+          fiadosRelatorioCache = Array.isArray(res.fiados) ? res.fiados : [];
+
+          aplicarFiltrosFiadosRelatorio();
+          aplicarFiltrosLancamentosCaixa();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro no relatorio',
+            mensagem: err.message || 'Falha ao carregar relatorio.'
+          });
+        })
+        .obterRelatorioGeral(paramData);
+    }
+
+    function aplicarFiltroRelatorio(modo) {
+      filtroRelatorioAtual = modo;
+      document.getElementById('btn-filtro-hoje').classList.toggle('active', modo === 'HOJE');
+      document.getElementById('btn-filtro-todos').classList.toggle('active', modo === 'TODOS');
+      if (modo !== 'DATA') {
+        dataSelecionadaRelatorio = '';
+        document.getElementById('input-data-relatorio').value = '';
+      }
+      carregarRelatorio();
+    }
+
+    function aplicarDataEspecificaRelatorio(valIso) {
+      if (!valIso) {
+        limparDataRelatorio();
+        return;
+      }
+      dataSelecionadaRelatorio = valIso;
+      filtroRelatorioAtual = 'DATA';
+      document.getElementById('btn-filtro-hoje').classList.remove('active');
+      document.getElementById('btn-filtro-todos').classList.remove('active');
+      carregarRelatorio(valIso);
+    }
+
+    function limparDataRelatorio() {
+      dataSelecionadaRelatorio = '';
+      document.getElementById('input-data-relatorio').value = '';
+      aplicarFiltroRelatorio('HOJE');
+    }
+
+    function limparFiltrosFiadosRelatorio() {
+      document.getElementById('busca-fiado-relatorio').value = '';
+      document.getElementById('filtro-status-fiado-relatorio').value = 'ABERTO';
+      aplicarFiltrosFiadosRelatorio();
+    }
+
+    function aplicarFiltrosFiadosRelatorio() {
+      var termo = String(document.getElementById('busca-fiado-relatorio').value || '').trim().toLowerCase();
+      var stFiltro = document.getElementById('filtro-status-fiado-relatorio').value;
+
+      var filtrados = fiadosRelatorioCache.filter(function(f) {
+        var st = String(f.status || 'ABERTO').toUpperCase();
+        var isPago = st === 'PAGO' || st === 'QUITADO';
+        if (stFiltro === 'ABERTO' && (isPago || Number(f.valor || 0) <= 0)) return false;
+
+        if (termo) {
+          var cli = String(f.cliente || '').toLowerCase();
+          var mesa = String(f.mesa || '').toLowerCase();
+          var valStr = formatarMoeda(f.valor).toLowerCase();
+          if (cli.indexOf(termo) === -1 && mesa.indexOf(termo) === -1 && valStr.indexOf(termo) === -1) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      var somaAbertos = filtrados.reduce(function(acc, f) {
+        var st = String(f.status || 'ABERTO').toUpperCase();
+        var isPago = st === 'PAGO' || st === 'QUITADO';
+        return (!isPago && Number(f.valor || 0) > 0) ? acc + Number(f.valor || 0) : acc;
+      }, 0);
+
+      document.getElementById('rel-fiados-soma-filtrada').textContent = formatarMoeda(somaAbertos);
+      document.getElementById('rel-fiados-detalhe-soma').textContent =
+        stFiltro === 'ABERTO' ? 'Apenas valores em aberto (a receber)' : 'Soma exibe apenas o que ainda esta em aberto';
+
+      var listaEl = document.getElementById('relatorio-lista-fiados');
+      listaEl.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem; padding:8px 0;">Nenhum fiado encontrado.</div>';
+        return;
+      }
+
+      filtrados.forEach(function(f) {
+        var st = String(f.status || 'ABERTO').toUpperCase();
+        var isPago = st === 'PAGO' || st === 'QUITADO';
+        var div = document.createElement('div');
+        div.className = 'relatorio-item';
+        div.innerHTML =
+          '<div>' +
+            '<strong>' + escaparHtml(f.cliente) + '</strong>' +
+            '<span class="badge-status ' + (isPago ? 'badge-pago' : 'badge-aberto') + '">' + (isPago ? 'PAGO' : 'ABERTO') + '</span>' +
+            '<div style="font-size:0.76rem; color:var(--text-muted);">Mesa ' + escaparHtml(f.mesa) + ' · ' + escaparHtml(f.data) + ' ' + escaparHtml(f.hora) +
+              (isPago && f.formaPagamentoQuitacao ? ' · Pago via ' + escaparHtml(f.formaPagamentoQuitacao) : '') +
+            '</div>' +
+          '</div>' +
+          '<strong style="color:' + (isPago ? 'var(--green)' : 'var(--orange)') + ';">' + formatarMoeda(f.valor) + '</strong>';
+        listaEl.appendChild(div);
+      });
+    }
+
+    function limparFiltrosLancamentosCaixa() {
+      document.getElementById('busca-lancamento-caixa').value = '';
+      document.getElementById('filtro-forma-pagamento').value = 'TODAS';
+      aplicarFiltrosLancamentosCaixa();
+    }
+
+    function aplicarFiltrosLancamentosCaixa() {
+      var termo = String(document.getElementById('busca-lancamento-caixa').value || '').trim().toLowerCase();
+      var formaFiltro = String(document.getElementById('filtro-forma-pagamento').value || 'TODAS').toLowerCase();
+
+      var filtrados = vendasRelatorioCache.filter(function(v) {
+        var formaV = String(v.forma || '').trim().toLowerCase();
+        if (formaFiltro !== 'todas') {
+          if (formaFiltro === 'cartão' || formaFiltro === 'cartao') {
+            if (formaV !== 'cartão' && formaV !== 'cartao') return false;
+          } else if (formaV !== formaFiltro) {
+            return false;
+          }
+        }
+        if (termo) {
+          var mesa = String(v.mesa || '').toLowerCase();
+          var orig = String(v.origem || '').toLowerCase();
+          var valStr = formatarMoeda(v.valor).toLowerCase();
+          if (mesa.indexOf(termo) === -1 && orig.indexOf(termo) === -1 && formaV.indexOf(termo) === -1 && valStr.indexOf(termo) === -1) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      var soma = filtrados.reduce(function(acc, v) { return acc + Number(v.valor || 0); }, 0);
+      document.getElementById('rel-caixa-soma-filtrada').textContent = formatarMoeda(soma);
+
+      var listaEl = document.getElementById('relatorio-lista-vendas');
+      listaEl.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem; padding:8px 0;">Nenhum lancamento no caixa para este filtro.</div>';
+        return;
+      }
+
+      filtrados.forEach(function(v) {
+        var div = document.createElement('div');
+        div.className = 'relatorio-item';
+        div.innerHTML =
+          '<div>' +
+            '<strong>' + escaparHtml(v.origem || ('Mesa ' + v.mesa)) + '</strong>' +
+            '<span class="badge-status badge-pago">' + escaparHtml(v.forma || 'Caixa') + '</span>' +
+            '<div style="font-size:0.76rem; color:var(--text-muted);">Mesa ' + escaparHtml(v.mesa || '-') + ' · ' + escaparHtml(v.data) + ' ' + escaparHtml(v.hora) + '</div>' +
+          '</div>' +
+          '<strong style="color:var(--green);">' + formatarMoeda(v.valor) + '</strong>';
+        listaEl.appendChild(div);
+      });
+    }
+
+    function carregarUsuarios() {
+      mostrarLoading('Carregando usuarios...');
+      google.script.run
+        .withSuccessHandler(function(lista) {
+          esconderLoading();
+          usuariosCache = Array.isArray(lista) ? lista : [];
+          renderizarUsuarios();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao listar usuarios',
+            mensagem: err.message || 'Falha ao carregar usuarios.'
+          });
+        })
+        .listarUsuariosSistema();
+    }
+
+    function limparFormUsuario() {
+      document.getElementById('usr-edit-id').value = '';
+      document.getElementById('usr-login').value = '';
+      document.getElementById('usr-senha').value = '';
+      document.getElementById('usr-perfil').value = 'ATENDENTE';
+      document.getElementById('usr-ativo').value = 'SIM';
+    }
+
+    function preencherEdicaoUsuario(id) {
+      var u = usuariosCache.find(function(x) { return String(x.id) === String(id); });
+      if (!u) return;
+      document.getElementById('usr-edit-id').value = u.id;
+      document.getElementById('usr-login').value = u.usuario;
+      document.getElementById('usr-senha').value = u.senha;
+      document.getElementById('usr-perfil').value = u.perfil;
+      document.getElementById('usr-ativo').value = u.ativo ? 'SIM' : 'NAO';
+    }
+
+    function salvarUsuarioForm() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var id = document.getElementById('usr-edit-id').value;
+      var usuario = String(document.getElementById('usr-login').value || '').trim();
+      var senha = String(document.getElementById('usr-senha').value || '').trim();
+      var perfil = document.getElementById('usr-perfil').value;
+      var ativo = document.getElementById('usr-ativo').value === 'SIM';
+
+      if (!usuario || !senha) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🔐',
+          titulo: 'Campos obrigatorios',
+          mensagem: 'Preencha login e senha do usuario.'
+        });
+        return;
+      }
+
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      mostrarLoading('Salvando usuario...');
+      google.script.run
+        .withSuccessHandler(function(lista) {
+          esconderLoading();
+          usuariosCache = Array.isArray(lista) ? lista : usuariosCache;
+          limparFormUsuario();
+          renderizarUsuarios();
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: '✅',
+            titulo: 'Usuario salvo',
+            mensagem: 'Permissoes atualizadas com sucesso.'
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao salvar usuario',
+            mensagem: err.message || 'Falha ao salvar usuario.'
+          });
+        })
+        .salvarUsuarioSistema({ id: id, usuario: usuario, senha: senha, perfil: perfil, ativo: ativo }, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function excluirUsuarioForm(id) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var op = sessaoAtual ? sessaoAtual.usuario : '';
+      mostrarLoading('Excluindo usuario...');
+      google.script.run
+        .withSuccessHandler(function(lista) {
+          esconderLoading();
+          usuariosCache = Array.isArray(lista) ? lista : usuariosCache;
+          renderizarUsuarios();
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro ao excluir',
+            mensagem: err.message || 'Falha ao excluir usuario.'
+          });
+        })
+        .excluirUsuarioSistema(id, op, CODIGO_CLIENTE_DEMO);
+    }
+
+    function renderizarUsuarios() {
+      var container = document.getElementById('lista-usuarios-cadastrados');
+      container.innerHTML = '';
+
+      if (!usuariosCache || usuariosCache.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem;">Nenhum usuario cadastrado.</div>';
+        return;
+      }
+
+      usuariosCache.forEach(function(u) {
+        var div = document.createElement('div');
+        div.className = 'relatorio-item';
+        div.innerHTML =
+          '<div>' +
+            '<strong>' + escaparHtml(u.usuario) + '</strong>' +
+            '<span class="badge-status ' + (u.ativo ? 'badge-pago' : 'badge-critico') + '">' + (u.ativo ? 'ATIVO' : 'INATIVO') + '</span>' +
+            '<div style="font-size:0.78rem; color:var(--text-muted);">Perfil: ' + escaparHtml(u.perfil) + ' · Senha: ' + escaparHtml(u.senha) + '</div>' +
+          '</div>' +
+          '<div style="display:flex; gap:6px;">' +
+            '<button type="button" class="btn btn-sec" style="width:auto; padding:7px 10px; font-size:0.8rem;" onclick="preencherEdicaoUsuario(\'' + escaparHtml(u.id) + '\')">Editar</button>' +
+            '<button type="button" class="btn-rem" onclick="excluirUsuarioForm(\'' + escaparHtml(u.id) + '\')">Excluir</button>' +
+          '</div>';
+        container.appendChild(div);
+      });
+    }
+
+    function gerarPayloadPix(valorNum) {
+      return '';
+    }
+
+    function copiarPix() {
+      mostrarAvisoModal({
+        tipo: 'alerta',
+        icone: '🧪',
+        titulo: 'Modo demonstracao',
+        mensagem: 'Geracao e copia de Pix ocultas neste ambiente de demonstracao.'
+      });
+    }
+
+    function vincularMascarasMoedaGlobais_() {
+      document.addEventListener('input', function(ev) {
+        var el = ev.target;
+        if (el && el.classList && el.classList.contains('campo-moeda')) {
+          aplicarMascaraMoedaEmInput_(el);
+          if (el.id === 'fechar-caixa-contado') {
+            atualizarDiferencaFecharCaixa();
+          } else if (el.closest && el.closest('#modal-fechar')) {
+            atualizarCalculoFechamento();
+          }
+        }
+      });
+    }
+
+    (function init() {
+      vincularMascarasMoedaGlobais_();
+      var salvoModo = null;
+      try {
+        salvoModo = localStorage.getItem('pdv_demo_modo_noturno');
+      } catch (e) {}
+      aplicarModoNoturnoNaTela(salvoModo === null ? true : (salvoModo === '1'));
+      atualizarCreditosNaTela();
+      carregarLogoSistema();
+      mostrarTela('login');
     })();
-
-    // Prompt nativo de instalação PWA (Chrome / Edge / Android)
-    var eventoInstalacaoPwa = null;
-    var btnInstalar = document.getElementById('btn-instalar-app');
-
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      eventoInstalacaoPwa = e;
-      if (btnInstalar) {
-        btnInstalar.style.display = 'block';
-      }
-    });
-
-    if (btnInstalar) {
-      btnInstalar.addEventListener('click', function () {
-        if (!eventoInstalacaoPwa) return;
-        eventoInstalacaoPwa.prompt();
-        eventoInstalacaoPwa.userChoice.finally(function () {
-          eventoInstalacaoPwa = null;
-          btnInstalar.style.display = 'none';
-        });
-      });
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=7').catch(function (err) {
-          console.warn('Falha ao registrar Service Worker:', err);
-        });
-      });
-    }
   </script>
 </body>
 </html>
