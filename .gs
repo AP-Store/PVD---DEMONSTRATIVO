@@ -6,33 +6,112 @@ var NOME_ABA_USUARIOS = 'Usuarios';
 var NOME_ABA_ESTOQUE_MOV = 'EstoqueMov';
 var NOME_ABA_CLIENTES = 'Clientes';
 var NOME_ABA_ACESSOS_DEMO = 'AcessosDemo';
+var NOME_ABA_CAIXA_SESSOES = 'CaixaSessoes';
 
 var TOTAL_MESAS_SISTEMA = 20;
 var LOGO_FILE_ID = 'false';
 
-// Controle de links individuais da demonstração via ?cliente=CODIGO na aba AcessosDemo
+// Controle de links individuais da demonstracao via ?cliente=CODIGO na aba AcessosDemo
 var CONTROLE_LINK_DEMO_ATIVO = true;
 
-// Deixe false na versão de demonstração. Mude para true quando implantar para um cliente em teste.
-var CONTROLE_TESTE_ATIVO = false;
+// Ativado para implantacao com controle de prazo/teste e bloqueio automatico
+var CONTROLE_TESTE_ATIVO = true;
+
+// Controle de abertura/fechamento de caixa para operacoes financeiras (CAIXA / ADM)
+var CONTROLE_CAIXA_ATIVO = true;
+var PERFIS_EXIGEM_CAIXA = { 'CAIXA': true, 'ADM': true };
+
+// Isencao permanente de bloqueio de teste para a AP Store (link demo e/ou logins)
+var CODIGOS_DEMO_ISENTOS_TESTE = { 'apstore': true };
+var LOGINS_ISENTOS_TESTE = { 'apstore': true };
 
 var EMPRESA_TESTE_NOME = 'AP Store - Desenvolvimento de Sistema';
 var EMPRESA_TESTE_WHATS_EXIBICAO = '83 986394999';
 var EMPRESA_TESTE_WHATS_URL = 'https://wa.me/5583986394999';
 var DIAS_TESTE_PADRAO = 7;
 
+function normalizarPrecoMoeda_(valor) {
+  if (typeof valor === 'number') {
+    return isNaN(valor) ? 0 : Number(valor.toFixed(2));
+  }
+  var texto = String(valor === null || valor === undefined ? '' : valor).trim();
+  if (!texto) return 0;
+
+  texto = texto.replace(/R\$/gi, '').replace(/\s+/g, '');
+
+  if (texto.indexOf('.') !== -1 && texto.indexOf(',') !== -1) {
+    texto = texto.replace(/\./g, '').replace(',', '.');
+  } else if (texto.indexOf(',') !== -1) {
+    texto = texto.replace(',', '.');
+  }
+
+  texto = texto.replace(/[^0-9.-]/g, '');
+  var num = parseFloat(texto);
+  return isNaN(num) ? 0 : Number(num.toFixed(2));
+}
+
+function normalizarDiasCiclo_(valor) {
+  if (valor === null || valor === undefined || String(valor).trim() === '') {
+    return DIAS_TESTE_PADRAO;
+  }
+  var num = parseInt(String(valor).replace(/\D/g, ''), 10);
+  if (isNaN(num) || num <= 0) {
+    return DIAS_TESTE_PADRAO;
+  }
+  return num;
+}
+
 function doGet(e) {
   garantirEstruturaPlanilha_();
   var params = (e && e.parameter) ? e.parameter : {};
   var codigoCliente = String(params.cliente || params.codigo || params.token || '').trim();
-
   var tpl = HtmlService.createTemplateFromFile('Index');
   tpl.codigoClienteUrl = codigoCliente;
-
   return tpl.evaluate()
-    .setTitle('PDV - DEMONSTRAÇÃO')
+    .setTitle('PDV - DEMONSTRACAO')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+}
+
+function onEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    var sh = e.range.getSheet();
+    if (!sh || sh.getName() !== NOME_ABA_CLIENTES) return;
+
+    var rowStart = e.range.getRow();
+    var rowEnd = e.range.getLastRow();
+    var colStart = e.range.getColumn();
+    var colEnd = e.range.getLastColumn();
+
+    if (rowEnd < 2) return;
+    // Coluna C = Data Inicio Teste (3) | Coluna G = Dias Ciclo (7)
+    var editouInicio = (colStart <= 3 && colEnd >= 3);
+    var editouCiclo = (colStart <= 7 && colEnd >= 7);
+    if (!editouInicio && !editouCiclo) return;
+
+    var inicioLinha = Math.max(2, rowStart);
+    for (var r = inicioLinha; r <= rowEnd; r++) {
+      var valInicio = sh.getRange(r, 3).getValue();
+      var dtIni = obterDataZeroHora_(valInicio);
+      if (!dtIni) continue;
+
+      var rawCiclo = sh.getRange(r, 7).getValue();
+      var diasCiclo = normalizarDiasCiclo_(rawCiclo);
+      var dtFim = adicionarDiasData_(dtIni, diasCiclo - 1);
+
+      sh.getRange(r, 3).setValue(formatarDataBr_(dtIni));
+      sh.getRange(r, 4).setValue(formatarDataBr_(dtFim));
+      sh.getRange(r, 7).setValue(diasCiclo);
+
+      var statusAtual = String(sh.getRange(r, 5).getValue() || '').trim();
+      if (!statusAtual) {
+        sh.getRange(r, 5).setValue('TESTE');
+      }
+    }
+  } catch (err) {
+    Logger.log('ERRO onEdit Clientes: ' + err.message);
+  }
 }
 
 function obterLogoBase64() {
@@ -99,6 +178,14 @@ function normalizarTextoChave_(valor) {
     .trim();
 }
 
+function ehAcessoIsentoTeste_(usuarioOperador, codigoLink) {
+  var codNorm = normalizarTextoChave_(codigoLink);
+  if (codNorm && CODIGOS_DEMO_ISENTOS_TESTE[codNorm]) return true;
+  var usrNorm = normalizarTextoChave_(usuarioOperador);
+  if (usrNorm && LOGINS_ISENTOS_TESTE[usrNorm]) return true;
+  return false;
+}
+
 function obterDataZeroHora_(valor) {
   if (!valor) return null;
 
@@ -145,6 +232,11 @@ function formatarDataBr_(dataObj) {
   return Utilities.formatDate(d, Session.getScriptTimeZone() || 'America/Fortaleza', 'dd/MM/yyyy');
 }
 
+function formatarDataHoraBr_(dataObj) {
+  var d = dataObj instanceof Date ? dataObj : new Date();
+  return Utilities.formatDate(d, Session.getScriptTimeZone() || 'America/Fortaleza', 'dd/MM/yyyy HH:mm:ss');
+}
+
 function adicionarDiasData_(dataObj, dias) {
   var base = obterDataZeroHora_(dataObj) || obterHojeZeroHora_();
   return new Date(base.getFullYear(), base.getMonth(), base.getDate() + Number(dias || 0), 0, 0, 0, 0);
@@ -153,6 +245,32 @@ function adicionarDiasData_(dataObj, dias) {
 function obterHojeZeroHora_() {
   var agora = new Date();
   return new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 0, 0, 0, 0);
+}
+
+function extrairHoraMinSeg_(valorHora, tz) {
+  if (valorHora instanceof Date && !isNaN(valorHora.getTime())) {
+    var fmt = Utilities.formatDate(valorHora, tz || 'America/Fortaleza', 'HH:mm:ss').split(':');
+    return {
+      hh: parseInt(fmt[0], 10) || 0,
+      mm: parseInt(fmt[1], 10) || 0,
+      ss: parseInt(fmt[2], 10) || 0
+    };
+  }
+  var hStr = String(valorHora || '00:00:00').trim();
+  var parts = hStr.split(':');
+  return {
+    hh: parseInt(parts[0] || 0, 10) || 0,
+    mm: parseInt(parts[1] || 0, 10) || 0,
+    ss: parseInt(parts[2] || 0, 10) || 0
+  };
+}
+
+function parseDataHoraBr_(dataVal, horaVal) {
+  var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+  var d = obterDataZeroHora_(dataVal);
+  if (!d) return null;
+  var h = extrairHoraMinSeg_(horaVal, tz);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h.hh, h.mm, h.ss, 0);
 }
 
 function obterOuCriarAbaAcessosDemo_() {
@@ -175,6 +293,330 @@ function obterOuCriarAbaAcessosDemo_() {
   return aba;
 }
 
+function obterOuCriarAbaCaixaSessoes_() {
+  var ss = getSpreadsheet_();
+  var aba = ss.getSheetByName(NOME_ABA_CAIXA_SESSOES);
+  var cabecalhos = [
+    'ID_SESSAO',
+    'DATA',
+    'HORA_ABERTURA',
+    'OPERADOR_ABERTURA',
+    'PERFIL_ABERTURA',
+    'FUNDO_INICIAL',
+    'STATUS',
+    'HORA_FECHAMENTO',
+    'OPERADOR_FECHAMENTO',
+    'TOTAL_VENDAS_TURNO',
+    'SALDO_ESPERADO_DINHEIRO',
+    'VALOR_CONTADO_FECHAMENTO',
+    'DIFERENCA',
+    'OBSERVACAO'
+  ];
+
+  if (!aba) {
+    aba = ss.insertSheet(NOME_ABA_CAIXA_SESSOES);
+    aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
+    aba.setFrozenRows(1);
+    return aba;
+  }
+
+  if (aba.getLastRow() === 0) {
+    aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
+    aba.setFrozenRows(1);
+  }
+
+  return aba;
+}
+
+function obterPerfilUsuarioPorLogin_(loginUsuario) {
+  var loginNorm = normalizarTextoChave_(loginUsuario);
+  if (!loginNorm) return '';
+  var sh = getSpreadsheet_().getSheetByName(NOME_ABA_USUARIOS);
+  if (!sh || sh.getLastRow() < 2) return '';
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (normalizarTextoChave_(rows[i][1]) === loginNorm) {
+      return String(rows[i][3] || '').trim().toUpperCase();
+    }
+  }
+  return '';
+}
+
+function perfilExigeCaixa_(perfil) {
+  var p = String(perfil || '').trim().toUpperCase();
+  return Boolean(PERFIS_EXIGEM_CAIXA[p]);
+}
+
+function calcularVendasNoPeriodo_(inicioDt, fimDt, idSessaoFiltro) {
+  var shVendas = getSpreadsheet_().getSheetByName(NOME_ABA_VENDAS);
+  var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+  var resumo = {
+    dinheiro: 0,
+    pix: 0,
+    cartao: 0,
+    totalVendas: 0,
+    qtdLancamentos: 0
+  };
+  if (!shVendas || shVendas.getLastRow() < 2) return resumo;
+
+  var inicioMs = inicioDt ? (inicioDt.getTime() - 2000) : null;
+  var fimMs = fimDt ? (fimDt.getTime() + 2000) : null;
+  var filtroSessao = String(idSessaoFiltro || '').trim();
+
+  var rows = shVendas.getRange(2, 1, shVendas.getLastRow() - 1, 8).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[0] && !r[5]) continue;
+
+    var detalhesStr = String(r[7] || '');
+    var matchSessao = detalhesStr.match(/\[SESSAO:(CX-[^\]]+)\]/i);
+    if (filtroSessao && matchSessao && matchSessao[1] !== filtroSessao) {
+      continue;
+    }
+
+    var dtMov = parseDataHoraBr_(r[1], r[2]);
+    if (!dtMov) continue;
+    var movMs = dtMov.getTime();
+    if (inicioMs !== null && movMs < inicioMs) continue;
+    if (fimMs !== null && movMs > fimMs) continue;
+
+    var formaNorm = normalizarTextoChave_(r[4]);
+    var val = normalizarPrecoMoeda_(r[5] || 0);
+    if (val <= 0) continue;
+
+    if (formaNorm === 'dinheiro') resumo.dinheiro += val;
+    else if (formaNorm === 'pix') resumo.pix += val;
+    else if (formaNorm === 'cartao') resumo.cartao += val;
+    resumo.qtdLancamentos++;
+  }
+
+  resumo.dinheiro = Number(resumo.dinheiro.toFixed(2));
+  resumo.pix = Number(resumo.pix.toFixed(2));
+  resumo.cartao = Number(resumo.cartao.toFixed(2));
+  resumo.totalVendas = Number((resumo.dinheiro + resumo.pix + resumo.cartao).toFixed(2));
+  return resumo;
+}
+
+function obterSessaoCaixaAberta_() {
+  var aba = obterOuCriarAbaCaixaSessoes_();
+  var lastRow = aba.getLastRow();
+  if (lastRow < 2) return null;
+
+  var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+  var rows = aba.getRange(2, 1, lastRow - 1, 14).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    var r = rows[i];
+    var status = String(r[6] || '').trim().toUpperCase();
+    if (status === 'ABERTO') {
+      var dataStr = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'dd/MM/yyyy') : String(r[1] || '').trim();
+      var horaStr = r[2] instanceof Date ? Utilities.formatDate(r[2], tz, 'HH:mm:ss') : String(r[2] || '').trim();
+      return {
+        linha: i + 2,
+        idSessao: String(r[0] || ''),
+        data: dataStr,
+        horaAbertura: horaStr,
+        operadorAbertura: String(r[3] || ''),
+        perfilAbertura: String(r[4] || ''),
+        fundoInicial: normalizarPrecoMoeda_(r[5] || 0),
+        status: 'ABERTO',
+        observacao: String(r[13] || '')
+      };
+    }
+  }
+  return null;
+}
+
+function obterStatusCaixa(usuarioOperador, perfilOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
+  var perfilEfetivo = String(perfilOperador || obterPerfilUsuarioPorLogin_(usuarioOperador) || '').trim().toUpperCase();
+  var exigeAbertura = CONTROLE_CAIXA_ATIVO ? perfilExigeCaixa_(perfilEfetivo) : false;
+
+  var sessaoAberta = obterSessaoCaixaAberta_();
+  var resumoTurno = null;
+
+  if (sessaoAberta) {
+    var dtIni = parseDataHoraBr_(sessaoAberta.data, sessaoAberta.horaAbertura);
+    var vendasTurno = calcularVendasNoPeriodo_(dtIni, new Date(), sessaoAberta.idSessao);
+    var saldoEsperadoDinheiro = Number((sessaoAberta.fundoInicial + vendasTurno.dinheiro).toFixed(2));
+    resumoTurno = {
+      idSessao: sessaoAberta.idSessao,
+      fundoInicial: sessaoAberta.fundoInicial,
+      dinheiro: vendasTurno.dinheiro,
+      pix: vendasTurno.pix,
+      cartao: vendasTurno.cartao,
+      totalVendas: vendasTurno.totalVendas,
+      saldoEsperadoDinheiro: saldoEsperadoDinheiro,
+      qtdLancamentos: vendasTurno.qtdLancamentos
+    };
+  }
+
+  var aba = obterOuCriarAbaCaixaSessoes_();
+  var historico = [];
+  if (aba.getLastRow() >= 2) {
+    var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+    var rows = aba.getRange(2, 1, aba.getLastRow() - 1, 14).getValues();
+    for (var i = rows.length - 1; i >= 0 && historico.length < 10; i--) {
+      var r = rows[i];
+      if (!r[0]) continue;
+      historico.push({
+        idSessao: String(r[0] || ''),
+        data: r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'dd/MM/yyyy') : String(r[1] || ''),
+        horaAbertura: r[2] instanceof Date ? Utilities.formatDate(r[2], tz, 'HH:mm:ss') : String(r[2] || ''),
+        operadorAbertura: String(r[3] || ''),
+        fundoInicial: normalizarPrecoMoeda_(r[5] || 0),
+        status: String(r[6] || ''),
+        horaFechamento: r[7] instanceof Date ? Utilities.formatDate(r[7], tz, 'HH:mm:ss') : String(r[7] || ''),
+        operadorFechamento: String(r[8] || ''),
+        totalVendasTurno: normalizarPrecoMoeda_(r[9] || 0),
+        saldoEsperadoDinheiro: normalizarPrecoMoeda_(r[10] || 0),
+        valorContadoFechamento: normalizarPrecoMoeda_(r[11] || 0),
+        diferenca: normalizarPrecoMoeda_(r[12] || 0),
+        observacao: String(r[13] || '')
+      });
+    }
+  }
+
+  return {
+    controleAtivo: CONTROLE_CAIXA_ATIVO,
+    exigeAbertura: exigeAbertura,
+    perfil: perfilEfetivo,
+    aberto: Boolean(sessaoAberta),
+    sessao: sessaoAberta,
+    resumoTurno: resumoTurno,
+    historico: historico
+  };
+}
+
+function abrirCaixa(fundoInicial, observacao, usuarioOperador, perfilOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    garantirEstruturaPlanilha_();
+    var perfilEfetivo = String(perfilOperador || obterPerfilUsuarioPorLogin_(usuarioOperador) || 'CAIXA').trim().toUpperCase();
+    if (!perfilExigeCaixa_(perfilEfetivo)) {
+      throw new Error('Apenas usuarios com perfil CAIXA ou ADM podem abrir o caixa.');
+    }
+
+    var sessaoExistente = obterSessaoCaixaAberta_();
+    if (sessaoExistente) {
+      throw new Error('Ja existe um caixa aberto (' + sessaoExistente.idSessao + ') por ' + sessaoExistente.operadorAbertura + ' desde ' + sessaoExistente.horaAbertura + '.');
+    }
+
+    var fundoNum = normalizarPrecoMoeda_(fundoInicial || 0);
+    if (fundoNum < 0) {
+      throw new Error('O fundo inicial do caixa nao pode ser negativo.');
+    }
+
+    var agora = new Date();
+    var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+    var dataStr = Utilities.formatDate(agora, tz, 'dd/MM/yyyy');
+    var horaStr = Utilities.formatDate(agora, tz, 'HH:mm:ss');
+    var idSessao = 'CX-' + agora.getTime();
+    var operadorLimpo = String(usuarioOperador || 'CAIXA').trim();
+    var obsLimpa = String(observacao || '').trim();
+
+    var aba = obterOuCriarAbaCaixaSessoes_();
+    aba.appendRow([
+      idSessao,
+      dataStr,
+      horaStr,
+      operadorLimpo,
+      perfilEfetivo,
+      fundoNum,
+      'ABERTO',
+      '',
+      '',
+      0,
+      fundoNum,
+      '',
+      0,
+      obsLimpa
+    ]);
+    SpreadsheetApp.flush();
+
+    return obterStatusCaixa(operadorLimpo, perfilEfetivo, codigoLink);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function fecharCaixa(valorContadoDinheiro, observacao, usuarioOperador, perfilOperador, codigoLink) {
+  exigirLinkDemoValido_(codigoLink, false);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    garantirEstruturaPlanilha_();
+    var perfilEfetivo = String(perfilOperador || obterPerfilUsuarioPorLogin_(usuarioOperador) || 'CAIXA').trim().toUpperCase();
+    if (!perfilExigeCaixa_(perfilEfetivo)) {
+      throw new Error('Apenas usuarios com perfil CAIXA ou ADM podem fechar o caixa.');
+    }
+
+    var sessao = obterSessaoCaixaAberta_();
+    if (!sessao) {
+      throw new Error('Nao ha nenhuma sessao de caixa aberta para encerrar.');
+    }
+
+    var agora = new Date();
+    var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
+    var horaFechamento = Utilities.formatDate(agora, tz, 'HH:mm:ss');
+    var operadorLimpo = String(usuarioOperador || 'CAIXA').trim();
+
+    var dtIni = parseDataHoraBr_(sessao.data, sessao.horaAbertura);
+    var vendasTurno = calcularVendasNoPeriodo_(dtIni, agora, sessao.idSessao);
+    var saldoEsperadoDinheiro = Number((sessao.fundoInicial + vendasTurno.dinheiro).toFixed(2));
+    var valorContado = normalizarPrecoMoeda_(valorContadoDinheiro || 0);
+    var diferenca = Number((valorContado - saldoEsperadoDinheiro).toFixed(2));
+
+    var obsFinal = [sessao.observacao, String(observacao || '').trim()].filter(Boolean).join(' | ');
+
+    var aba = obterOuCriarAbaCaixaSessoes_();
+    aba.getRange(sessao.linha, 7, 1, 8).setValues([[
+      'FECHADO',
+      horaFechamento,
+      operadorLimpo,
+      vendasTurno.totalVendas,
+      saldoEsperadoDinheiro,
+      valorContado,
+      diferenca,
+      obsFinal
+    ]]);
+    SpreadsheetApp.flush();
+
+    var statusAtualizado = obterStatusCaixa(operadorLimpo, perfilEfetivo, codigoLink);
+    statusAtualizado.fechamentoResumo = {
+      idSessao: sessao.idSessao,
+      fundoInicial: sessao.fundoInicial,
+      dinheiro: vendasTurno.dinheiro,
+      pix: vendasTurno.pix,
+      cartao: vendasTurno.cartao,
+      totalVendasTurno: vendasTurno.totalVendas,
+      saldoEsperadoDinheiro: saldoEsperadoDinheiro,
+      valorContadoFechamento: valorContado,
+      diferenca: diferenca,
+      horaFechamento: horaFechamento,
+      operadorFechamento: operadorLimpo
+    };
+    return statusAtualizado;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function exigirCaixaAberto_(usuarioOperador, perfilOperador) {
+  if (!CONTROLE_CAIXA_ATIVO) return null;
+  var perfilEfetivo = String(perfilOperador || obterPerfilUsuarioPorLogin_(usuarioOperador) || '').trim().toUpperCase();
+  if (!perfilExigeCaixa_(perfilEfetivo)) return null;
+
+  var sessao = obterSessaoCaixaAberta_();
+  if (!sessao) {
+    throw new Error('CAIXA_FECHADO: E necessario abrir o caixa antes de receber pagamentos, fechar mesas ou abater fiados.');
+  }
+  return sessao;
+}
+
 function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
   var codigoLimpo = String(codigoLink || '').trim();
   var codigoNorm = normalizarTextoChave_(codigoLimpo);
@@ -183,8 +625,9 @@ function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
     return {
       permitido: true,
       codigo: codigoLimpo,
-      cliente: codigoLimpo || 'Demonstração',
+      cliente: codigoLimpo || 'Demonstracao',
       status: 'ATIVO',
+      origemBloqueio: 'NENHUM',
       motivo: ''
     };
   }
@@ -195,7 +638,8 @@ function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
       codigo: '',
       cliente: '',
       status: 'SEM_CODIGO',
-      motivo: 'Este link de demonstração exige um código de acesso individual (?cliente=CODIGO). Solicite seu link personalizado com a AP Store.',
+      origemBloqueio: 'LINK_DEMO',
+      motivo: 'Este link de demonstracao exige um codigo de acesso individual (?cliente=CODIGO). Solicite seu link personalizado com a AP Store.',
       whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
       whatsappUrl: EMPRESA_TESTE_WHATS_URL
     };
@@ -222,6 +666,7 @@ function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
         statusNorm === 'inativo' ||
         statusNorm === 'suspenso' ||
         statusNorm === 'expirado' ||
+        statusNorm === 'vencido' ||
         statusNorm === 'nao' ||
         statusNorm === 'false'
       );
@@ -232,28 +677,35 @@ function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
           codigo: codLinha,
           cliente: nomeCli,
           status: statusRaw || 'BLOQUEADO',
-          motivo: 'Este link de demonstração foi desativado ou encerrado para ' + nomeCli + '. Fale com a AP Store para reativar ou solicitar um novo acesso.',
+          origemBloqueio: 'LINK_DEMO',
+          motivo: 'Este link de demonstracao foi desativado ou encerrado para ' + nomeCli + '. Fale com a AP Store para reativar ou solicitar um novo acesso.',
           whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
           whatsappUrl: EMPRESA_TESTE_WHATS_URL
         };
       }
 
-      if (validadeData && hoje.getTime() > validadeData.getTime()) {
+      var estaAtivo = (
+        statusNorm === 'ativo' ||
+        statusNorm === 'ativa' ||
+        statusNorm === 'liberado' ||
+        statusNorm === 'assinatura ativa'
+      );
+
+      if (!estaAtivo && validadeData && hoje.getTime() > validadeData.getTime()) {
         return {
           permitido: false,
           codigo: codLinha,
           cliente: nomeCli,
           status: 'EXPIRADO',
-          motivo: 'O prazo deste link de demonstração venceu em ' + formatarDataBr_(validadeData) + '. Fale com a AP Store para liberar um novo período.',
+          origemBloqueio: 'LINK_DEMO',
+          motivo: 'O prazo deste link de demonstracao venceu em ' + formatarDataBr_(validadeData) + '. Fale com a AP Store para liberar um novo periodo.',
           whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
           whatsappUrl: EMPRESA_TESTE_WHATS_URL
         };
       }
 
       if (atualizarAcesso) {
-        var agora = new Date();
-        var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
-        aba.getRange(i + 2, 6).setValue(Utilities.formatDate(agora, tz, 'dd/MM/yyyy HH:mm:ss'));
+        aba.getRange(i + 2, 6).setValue(formatarDataHoraBr_(new Date()));
       }
 
       return {
@@ -262,6 +714,7 @@ function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
         cliente: nomeCli,
         status: statusRaw || 'ATIVO',
         validade: validadeData ? formatarDataBr_(validadeData) : '',
+        origemBloqueio: 'NENHUM',
         motivo: '',
         whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
         whatsappUrl: EMPRESA_TESTE_WHATS_URL
@@ -274,7 +727,8 @@ function validarLinkDemonstracao(codigoLink, atualizarAcesso) {
     codigo: codigoLimpo,
     cliente: '',
     status: 'NAO_ENCONTRADO',
-    motivo: 'Código de demonstração "' + codigoLimpo + '" não encontrado ou não liberado. Entre em contato com a AP Store pelo WhatsApp.',
+    origemBloqueio: 'LINK_DEMO',
+    motivo: 'Codigo de demonstracao "' + codigoLimpo + '" nao encontrado ou nao liberado. Entre em contato com a AP Store pelo WhatsApp.',
     whatsappNumero: EMPRESA_TESTE_WHATS_EXIBICAO,
     whatsappUrl: EMPRESA_TESTE_WHATS_URL
   };
@@ -284,14 +738,14 @@ function exigirLinkDemoValido_(codigoLink, atualizarAcesso) {
   if (!CONTROLE_LINK_DEMO_ATIVO) return;
   var validacao = validarLinkDemonstracao(codigoLink, Boolean(atualizarAcesso));
   if (!validacao || !validacao.permitido) {
-    throw new Error((validacao && validacao.motivo) ? validacao.motivo : 'Acesso de demonstração indisponível.');
+    throw new Error((validacao && validacao.motivo) ? validacao.motivo : 'Acesso de demonstracao indisponivel.');
   }
 }
 
 function obterOuCriarAbaClientes_() {
   var ss = getSpreadsheet_();
   var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
-  var cabecalhos = ['Cliente', 'Login', 'Data Inicio Teste', 'Data Fim Teste', 'Status'];
+  var cabecalhos = ['Cliente', 'Login', 'Data Inicio Teste', 'Data Fim Teste', 'Status', 'Ultimo Acesso', 'Dias Ciclo'];
 
   if (!aba) {
     aba = ss.insertSheet(NOME_ABA_CLIENTES);
@@ -304,16 +758,12 @@ function obterOuCriarAbaClientes_() {
     aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
     aba.setFrozenRows(1);
   } else {
-    var atual = aba.getRange(1, 1, 1, cabecalhos.length).getValues()[0];
-    var precisaCabecalho = false;
-    for (var i = 0; i < cabecalhos.length; i++) {
-      if (String(atual[i] || '').trim() !== cabecalhos[i]) {
-        precisaCabecalho = true;
-        break;
-      }
+    var colAtual = aba.getLastColumn();
+    if (colAtual < 6) {
+      aba.getRange(1, 6).setValue('Ultimo Acesso');
     }
-    if (precisaCabecalho && aba.getLastRow() === 1 && !String(atual[0] || '').trim()) {
-      aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
+    if (colAtual < 7) {
+      aba.getRange(1, 7).setValue('Dias Ciclo');
     }
   }
 
@@ -324,11 +774,12 @@ function avaliarStatusTesteCliente_(registro, hojeZero) {
   var hoje = hojeZero || obterHojeZeroHora_();
   var statusBruto = String((registro && registro.status) || '').trim();
   var statusNorm = normalizarTextoChave_(statusBruto);
+  var diasCiclo = normalizarDiasCiclo_(registro && registro.diasCiclo);
 
   var dataInicio = obterDataZeroHora_(registro && registro.dataInicioTeste) || hoje;
   var dataFim = obterDataZeroHora_(registro && registro.dataFimTeste);
   if (!dataFim) {
-    dataFim = adicionarDiasData_(dataInicio, DIAS_TESTE_PADRAO - 1);
+    dataFim = adicionarDiasData_(dataInicio, diasCiclo - 1);
   }
 
   var diffMs = dataFim.getTime() - hoje.getTime();
@@ -338,7 +789,9 @@ function avaliarStatusTesteCliente_(registro, hojeZero) {
     return {
       bloqueado: false,
       tipoModal: 'NENHUM',
+      origemBloqueio: 'NENHUM',
       diasRestantes: diffDias,
+      diasCiclo: diasCiclo,
       status: statusBruto || 'ATIVO',
       dataInicioTeste: formatarDataBr_(dataInicio),
       dataFimTeste: formatarDataBr_(dataFim),
@@ -348,12 +801,23 @@ function avaliarStatusTesteCliente_(registro, hojeZero) {
     };
   }
 
-  if (hoje.getTime() > dataFim.getTime()) {
+  var statusBloqueadoExplicitamente = (
+    statusNorm === 'bloqueado' ||
+    statusNorm === 'vencido' ||
+    statusNorm === 'expirado' ||
+    statusNorm === 'encerrado' ||
+    statusNorm === 'cancelado' ||
+    statusNorm === 'suspenso'
+  );
+
+  if (statusBloqueadoExplicitamente || hoje.getTime() > dataFim.getTime()) {
     return {
       bloqueado: true,
       tipoModal: 'BLOQUEIO',
+      origemBloqueio: 'TESTE_CLIENTE',
       diasRestantes: 0,
-      status: statusBruto || 'ENCERRADO',
+      diasCiclo: diasCiclo,
+      status: statusBloqueadoExplicitamente ? (statusBruto || 'BLOQUEADO') : 'ENCERRADO',
       dataInicioTeste: formatarDataBr_(dataInicio),
       dataFimTeste: formatarDataBr_(dataFim),
       empresaNome: EMPRESA_TESTE_NOME,
@@ -373,7 +837,9 @@ function avaliarStatusTesteCliente_(registro, hojeZero) {
   return {
     bloqueado: false,
     tipoModal: tipoModal,
+    origemBloqueio: 'NENHUM',
     diasRestantes: diasRestantes,
+    diasCiclo: diasCiclo,
     status: statusBruto || 'TESTE',
     dataInicioTeste: formatarDataBr_(dataInicio),
     dataFimTeste: formatarDataBr_(dataFim),
@@ -383,18 +849,21 @@ function avaliarStatusTesteCliente_(registro, hojeZero) {
   };
 }
 
-function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
+function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido, registrarAcesso, codigoLink) {
   var loginLimpo = String(loginUsuario || '').trim();
   var nomeSugeridoLimpo = String(nomeClienteSugerido || '').trim();
+  var isento = ehAcessoIsentoTeste_(loginLimpo, codigoLink);
 
-  if (!CONTROLE_TESTE_ATIVO) {
+  if (!CONTROLE_TESTE_ATIVO || isento) {
     var hojeDemo = obterHojeZeroHora_();
     return {
       bloqueado: false,
       tipoModal: 'NENHUM',
+      origemBloqueio: 'NENHUM',
       diasRestantes: 999,
+      diasCiclo: DIAS_TESTE_PADRAO,
       status: 'ATIVO',
-      cliente: nomeSugeridoLimpo || loginLimpo || 'Demonstração',
+      cliente: nomeSugeridoLimpo || loginLimpo || 'AP Store',
       login: loginLimpo,
       dataInicioTeste: formatarDataBr_(hojeDemo),
       dataFimTeste: formatarDataBr_(hojeDemo),
@@ -409,6 +878,7 @@ function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
 
   var aba = obterOuCriarAbaClientes_();
   var hoje = obterHojeZeroHora_();
+  var agoraHoraStr = formatarDataHoraBr_(new Date());
   var dataInicioPadrao = hoje;
   var dataFimPadrao = adicionarDiasData_(hoje, DIAS_TESTE_PADRAO - 1);
 
@@ -417,13 +887,15 @@ function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
   var registroEncontrado = null;
 
   if (lastRow >= 2) {
-    var valores = aba.getRange(2, 1, lastRow - 1, 5).getValues();
+    var numCols = Math.max(aba.getLastColumn(), 7);
+    var valores = aba.getRange(2, 1, lastRow - 1, numCols).getValues();
     for (var i = 0; i < valores.length; i++) {
       var colCliente = String(valores[i][0] || '').trim();
       var colLogin = String(valores[i][1] || '').trim();
       var colInicio = valores[i][2];
       var colFim = valores[i][3];
       var colStatus = String(valores[i][4] || '').trim();
+      var colDiasCiclo = valores[i][6];
 
       var bateLogin = loginNorm && normalizarTextoChave_(colLogin) === loginNorm;
       var bateCliente = nomeSugeridoNorm && normalizarTextoChave_(colCliente) === nomeSugeridoNorm;
@@ -435,7 +907,8 @@ function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
           login: colLogin || loginLimpo,
           dataInicioTeste: colInicio,
           dataFimTeste: colFim,
-          status: colStatus
+          status: colStatus,
+          diasCiclo: colDiasCiclo
         };
         break;
       }
@@ -452,7 +925,9 @@ function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
       loginFinal,
       formatarDataBr_(dataInicioPadrao),
       formatarDataBr_(dataFimPadrao),
-      statusInicial
+      statusInicial,
+      agoraHoraStr,
+      DIAS_TESTE_PADRAO
     ]);
 
     registroEncontrado = {
@@ -460,22 +935,28 @@ function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
       login: loginFinal,
       dataInicioTeste: dataInicioPadrao,
       dataFimTeste: dataFimPadrao,
-      status: statusInicial
+      status: statusInicial,
+      diasCiclo: DIAS_TESTE_PADRAO
     };
   } else {
     var dtIni = obterDataZeroHora_(registroEncontrado.dataInicioTeste);
     var dtFim = obterDataZeroHora_(registroEncontrado.dataFimTeste);
+    var diasCicloAtual = normalizarDiasCiclo_(registroEncontrado.diasCiclo);
+
+    if (String(registroEncontrado.diasCiclo || '').trim() === '') {
+      aba.getRange(linhaEncontrada, 7).setValue(diasCicloAtual);
+    }
 
     if (!dtIni && !dtFim) {
       dtIni = hoje;
-      dtFim = adicionarDiasData_(dtIni, DIAS_TESTE_PADRAO - 1);
+      dtFim = adicionarDiasData_(dtIni, diasCicloAtual - 1);
       aba.getRange(linhaEncontrada, 3).setValue(formatarDataBr_(dtIni));
       aba.getRange(linhaEncontrada, 4).setValue(formatarDataBr_(dtFim));
     } else if (!dtIni && dtFim) {
-      dtIni = adicionarDiasData_(dtFim, -(DIAS_TESTE_PADRAO - 1));
+      dtIni = adicionarDiasData_(dtFim, -(diasCicloAtual - 1));
       aba.getRange(linhaEncontrada, 3).setValue(formatarDataBr_(dtIni));
     } else if (dtIni && !dtFim) {
-      dtFim = adicionarDiasData_(dtIni, DIAS_TESTE_PADRAO - 1);
+      dtFim = adicionarDiasData_(dtIni, diasCicloAtual - 1);
       aba.getRange(linhaEncontrada, 4).setValue(formatarDataBr_(dtFim));
     }
 
@@ -484,23 +965,30 @@ function consultarOuRegistrarTesteCliente_(loginUsuario, nomeClienteSugerido) {
       aba.getRange(linhaEncontrada, 5).setValue('TESTE');
     }
 
+    if (registrarAcesso) {
+      aba.getRange(linhaEncontrada, 6).setValue(agoraHoraStr);
+    }
+
     registroEncontrado.dataInicioTeste = dtIni;
     registroEncontrado.dataFimTeste = dtFim;
+    registroEncontrado.diasCiclo = diasCicloAtual;
   }
 
   var avaliacao = avaliarStatusTesteCliente_(registroEncontrado, hoje);
   avaliacao.cliente = registroEncontrado.cliente;
   avaliacao.login = registroEncontrado.login;
+  avaliacao.ultimoAcesso = agoraHoraStr;
   return avaliacao;
 }
 
-function verificarStatusTesteCliente(loginUsuario, nomeCliente) {
-  return consultarOuRegistrarTesteCliente_(loginUsuario, nomeCliente);
+function verificarStatusTesteCliente(loginUsuario, nomeCliente, codigoLink) {
+  return consultarOuRegistrarTesteCliente_(loginUsuario, nomeCliente, false, codigoLink);
 }
 
-function exigirTesteLiberado_(loginUsuario) {
+function exigirTesteLiberado_(loginUsuario, codigoLink) {
   if (!CONTROLE_TESTE_ATIVO) return;
-  var st = consultarOuRegistrarTesteCliente_(loginUsuario, '');
+  if (ehAcessoIsentoTeste_(loginUsuario, codigoLink)) return;
+  var st = consultarOuRegistrarTesteCliente_(loginUsuario, '', false, codigoLink);
   if (st && st.bloqueado) {
     throw new Error('Periodo de teste encerrado. Entre em contato pelo WhatsApp ' + EMPRESA_TESTE_WHATS_EXIBICAO + ' para ativar sua assinatura.');
   }
@@ -515,6 +1003,10 @@ function garantirEstruturaPlanilha_() {
 
   if (CONTROLE_TESTE_ATIVO) {
     obterOuCriarAbaClientes_();
+  }
+
+  if (CONTROLE_CAIXA_ATIVO) {
+    obterOuCriarAbaCaixaSessoes_();
   }
 
   var shMesas = ss.getSheetByName(NOME_ABA_MESAS);
@@ -702,12 +1194,12 @@ function parseEstadoMesaRaw_(raw, rawTotal) {
     var it = itens[i];
     if (!it) continue;
     var qtd = Number(it.qtd || 0);
-    var preco = Number(it.preco || 0);
-    var sub = Number(it.subtotal !== undefined ? it.subtotal : (qtd * preco));
+    var preco = normalizarPrecoMoeda_(it.preco || 0);
+    var sub = it.subtotal !== undefined ? normalizarPrecoMoeda_(it.subtotal) : Number((qtd * preco).toFixed(2));
     itensNormalizados.push({
       id: String(it.id || ''),
       nome: String(it.nome || ''),
-      preco: Number(preco.toFixed(2)),
+      preco: preco,
       qtd: qtd,
       subtotal: Number(sub.toFixed(2))
     });
@@ -717,13 +1209,13 @@ function parseEstadoMesaRaw_(raw, rawTotal) {
   for (var j = 0; j < pagosParciais.length; j++) {
     var pg = pagosParciais[j];
     if (!pg) continue;
-    var valPg = Number(pg.valor || 0);
+    var valPg = normalizarPrecoMoeda_(pg.valor || 0);
     if (valPg <= 0) continue;
     pagosNormalizados.push({
       id: String(pg.id || ('PARC-' + (j + 1))),
       cliente: limparNomeCliente_(pg.cliente) || ('Cliente ' + (j + 1)),
       forma: String(pg.forma || 'Dinheiro'),
-      valor: Number(valPg.toFixed(2)),
+      valor: valPg,
       hora: String(pg.hora || '')
     });
   }
@@ -731,20 +1223,20 @@ function parseEstadoMesaRaw_(raw, rawTotal) {
   return {
     itens: itensNormalizados,
     pagosParciais: pagosNormalizados,
-    rawTotal: Number(rawTotal || 0)
+    rawTotal: normalizarPrecoMoeda_(rawTotal || 0)
   };
 }
 
 function calcularTotaisMesa_(itens, pagosParciais) {
   var totalBruto = 0;
   for (var i = 0; i < (itens || []).length; i++) {
-    totalBruto += Number(itens[i].subtotal || 0);
+    totalBruto += normalizarPrecoMoeda_(itens[i].subtotal || 0);
   }
   totalBruto = Number(totalBruto.toFixed(2));
 
   var totalPagoParcial = 0;
   for (var j = 0; j < (pagosParciais || []).length; j++) {
-    totalPagoParcial += Number(pagosParciais[j].valor || 0);
+    totalPagoParcial += normalizarPrecoMoeda_(pagosParciais[j].valor || 0);
   }
   totalPagoParcial = Number(totalPagoParcial.toFixed(2));
 
@@ -932,8 +1424,8 @@ function listarProdutosComEstoque_(mesasMap) {
     var nome = String(row[colNome] || '').trim();
     if (!nome) continue;
     var id = String(row[colId] || ('PROD-' + (r + 1)));
-    var categoria = String(row[colCat] || 'Cardápio').trim();
-    var preco = Number(row[colPreco] || 0);
+    var categoria = String(row[colCat] || 'Cardapio').trim();
+    var preco = normalizarPrecoMoeda_(row[colPreco] || 0);
     var estoque = Math.max(0, parseInt(row[colEst] || 0, 10) || 0);
     var estoqueMinimo = Math.max(0, parseInt(row[colMin] !== undefined && row[colMin] !== '' ? row[colMin] : 5, 10) || 0);
     var reservado = reservadoPorId[id] || 0;
@@ -943,7 +1435,7 @@ function listarProdutosComEstoque_(mesasMap) {
       id: id,
       nome: nome,
       categoria: categoria,
-      preco: Number(preco.toFixed(2)),
+      preco: preco,
       estoque: estoque,
       estoqueMinimo: estoqueMinimo,
       reservadoMesas: reservado,
@@ -973,6 +1465,7 @@ function autenticarUsuario(usuario, senha, perfilEscolhido, codigoLink) {
       return {
         autorizado: false,
         linkBloqueado: true,
+        origemBloqueio: linkVal.origemBloqueio || 'LINK_DEMO',
         mensagem: linkVal.motivo,
         whatsappNumero: linkVal.whatsappNumero,
         whatsappUrl: linkVal.whatsappUrl
@@ -1006,13 +1499,16 @@ function autenticarUsuario(usuario, senha, perfilEscolhido, codigoLink) {
         }
         var usuarioReal = String(rows[i][1] || '').trim();
         var rotulo = uPerfil === 'ADM' ? 'Administrador' : (uPerfil === 'CAIXA' ? 'Caixa' : 'Atendente');
-        var testeInfo = consultarOuRegistrarTesteCliente_(usuarioReal, '');
+        var testeInfo = consultarOuRegistrarTesteCliente_(usuarioReal, '', true, codigoLink);
+        var caixaStatus = obterStatusCaixa(usuarioReal, uPerfil, codigoLink);
         return {
           autorizado: true,
           usuario: usuarioReal,
           perfil: uPerfil,
           rotuloPerfil: rotulo,
-          testeInfo: testeInfo
+          origemBloqueio: testeInfo.bloqueado ? 'TESTE_CLIENTE' : 'NENHUM',
+          testeInfo: testeInfo,
+          caixaStatus: caixaStatus
         };
       }
     }
@@ -1023,7 +1519,7 @@ function autenticarUsuario(usuario, senha, perfilEscolhido, codigoLink) {
 
 function atualizarClienteMesa(numeroMesa, nomeCliente, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -1040,7 +1536,7 @@ function atualizarClienteMesa(numeroMesa, nomeCliente, usuarioOperador, codigoLi
 
 function adicionarItemMesa(numeroMesa, produto, quantidade, nomeClienteOpcional, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -1064,7 +1560,7 @@ function adicionarItemMesa(numeroMesa, produto, quantidade, nomeClienteOpcional,
 
     var idProd = prodSheet ? prodSheet.id : String(produto.id);
     var nomeProd = prodSheet ? prodSheet.nome : String(produto.nome);
-    var precoProd = prodSheet ? Number(prodSheet.preco) : Number(produto.preco || 0);
+    var precoProd = prodSheet ? normalizarPrecoMoeda_(prodSheet.preco) : normalizarPrecoMoeda_(produto.preco || 0);
 
     if (prodSheet && qtdAdd > prodSheet.estoqueDisponivel) {
       throw new Error('Estoque insuficiente para "' + nomeProd + '". Disponivel: ' + prodSheet.estoqueDisponivel + ' un.');
@@ -1107,7 +1603,7 @@ function adicionarItemMesa(numeroMesa, produto, quantidade, nomeClienteOpcional,
 
 function removerItemMesa(numeroMesa, produtoId, nomeClienteOpcional, usuarioOperador, justificativa, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   var justificativaLimpa = String(justificativa || '').trim();
   if (!justificativaLimpa) {
     throw new Error('Informe a justificativa para remover o item da comanda.');
@@ -1190,7 +1686,10 @@ function removerItemMesa(numeroMesa, produtoId, nomeClienteOpcional, usuarioOper
 
 function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador || (dadosParcial && dadosParcial.usuarioOperador));
+  var cfg = dadosParcial || {};
+  var operadorEfetivo = usuarioOperador || cfg.usuarioOperador;
+  exigirTesteLiberado_(operadorEfetivo, codigoLink || cfg.codigoLink);
+  var sessaoAberta = exigirCaixaAberto_(operadorEfetivo, cfg.perfilOperador);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -1209,8 +1708,7 @@ function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador
       throw new Error('O saldo restante da mesa ' + num + ' ja esta quitado. Use "Fechar Mesa / Receber".');
     }
 
-    var cfg = dadosParcial || {};
-    var valorInformado = Number(Number(cfg.valorPago || 0).toFixed(2));
+    var valorInformado = normalizarPrecoMoeda_(cfg.valorPago || 0);
     if (valorInformado <= 0) {
       throw new Error('Informe um valor maior que zero para o pagamento parcial.');
     }
@@ -1227,7 +1725,7 @@ function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador
     var troco = 0;
     var valorNoCaixa = valorInformado;
     if (formaPadrao === 'Dinheiro' && cfg.valorRecebidoEmMao !== undefined && cfg.valorRecebidoEmMao !== null && String(cfg.valorRecebidoEmMao) !== '') {
-      var recebidoMao = Number(Number(cfg.valorRecebidoEmMao || 0).toFixed(2));
+      var recebidoMao = normalizarPrecoMoeda_(cfg.valorRecebidoEmMao || 0);
       if (recebidoMao > valorInformado + 0.009) {
         troco = Number((recebidoMao - valorInformado).toFixed(2));
       }
@@ -1239,6 +1737,7 @@ function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador
     var dataStr = Utilities.formatDate(agora, tz, 'dd/MM/yyyy');
     var horaStr = Utilities.formatDate(agora, tz, 'HH:mm:ss');
     var idParc = 'PARC-' + agora.getTime();
+    var tagSessao = sessaoAberta ? ' [SESSAO:' + sessaoAberta.idSessao + ']' : '';
 
     var shVendas = getSpreadsheet_().getSheetByName(NOME_ABA_VENDAS);
     shVendas.appendRow([
@@ -1249,7 +1748,7 @@ function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador
       formaPadrao,
       valorNoCaixa,
       'Mesa ' + num + ' (Parcial)',
-      'Cliente: ' + nomePagador
+      'Cliente: ' + nomePagador + tagSessao
     ]);
 
     var pagosAtualizados = (mesa.pagosParciais || []).concat([{
@@ -1286,27 +1785,75 @@ function registrarPagamentoParcialMesa(numeroMesa, dadosParcial, usuarioOperador
   }
 }
 
-function cadastrarProduto(nome, categoria, preco, estoqueInicial, estoqueMinimo, usuarioOperador, codigoLink) {
+function cadastrarProduto(nome, categoria, preco, estoqueInicial, estoqueMinimo, usuarioOperador, codigoLink, extraDados) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   garantirEstruturaPlanilha_();
-  var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
-  var id = 'PROD-' + new Date().getTime();
-  var estIni = Math.max(0, parseInt(estoqueInicial || 0, 10) || 0);
-  var estMin = Math.max(0, parseInt(estoqueMinimo !== undefined && estoqueMinimo !== '' ? estoqueMinimo : 5, 10) || 0);
-  var precoNum = Number(Number(preco || 0).toFixed(2));
 
-  sh.appendRow([id, String(nome || '').trim(), String(categoria || 'Cardápio').trim(), precoNum, estIni, estMin]);
+  var dadosObj = (extraDados && typeof extraDados === 'object') ? extraDados : {};
+  var nomeLimpo = String(nome !== undefined ? nome : (dadosObj.nome || '')).trim();
+  var categoriaLimpa = String(categoria !== undefined ? categoria : (dadosObj.categoria || 'Cardapio')).trim() || 'Cardapio';
+
+  var precoBruto = (preco !== undefined && preco !== null && String(preco).trim() !== '')
+    ? preco
+    : (dadosObj.preco !== undefined ? dadosObj.preco : (dadosObj.valor || 0));
+
+  var estIniBruto = (estoqueInicial !== undefined && estoqueInicial !== null && String(estoqueInicial).trim() !== '')
+    ? estoqueInicial
+    : (dadosObj.estoqueInicial !== undefined ? dadosObj.estoqueInicial : (dadosObj.estoque !== undefined ? dadosObj.estoque : 0));
+
+  var estMinBruto = (estoqueMinimo !== undefined && estoqueMinimo !== null && String(estoqueMinimo).trim() !== '')
+    ? estoqueMinimo
+    : (dadosObj.estoqueMinimo !== undefined ? dadosObj.estoqueMinimo : (dadosObj.estoque_minimo !== undefined ? dadosObj.estoque_minimo : (dadosObj.minimo !== undefined ? dadosObj.minimo : 5)));
+
+  if (!nomeLimpo) {
+    throw new Error('Informe o nome do produto.');
+  }
+
+  var precoNum = normalizarPrecoMoeda_(precoBruto);
+  var estIni = Math.max(0, parseInt(String(estIniBruto).replace(/\D/g, ''), 10) || 0);
+  var estMin = Math.max(0, parseInt(String(estMinBruto).replace(/\D/g, ''), 10) || 0);
+
+  var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
+  var lastCol = Math.max(sh.getLastColumn(), 6);
+  var headers = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  var mapaCol = {};
+  for (var c = 0; c < headers.length; c++) {
+    var k = normalizarHeader_(headers[c]);
+    if (k && mapaCol[k] === undefined) mapaCol[k] = c;
+  }
+
+  var id = 'PROD-' + new Date().getTime();
+  var linha = [];
+  for (var col = 0; col < lastCol; col++) {
+    linha.push('');
+  }
+
+  var colId = mapaCol['id'] !== undefined ? mapaCol['id'] : 0;
+  var colNome = mapaCol['nome'] !== undefined ? mapaCol['nome'] : 1;
+  var colCat = mapaCol['categoria'] !== undefined ? mapaCol['categoria'] : 2;
+  var colPreco = mapaCol['preco'] !== undefined ? mapaCol['preco'] : 3;
+  var colEst = mapaCol['estoque'] !== undefined ? mapaCol['estoque'] : 4;
+  var colMin = mapaCol['estoqueminimo'] !== undefined ? mapaCol['estoqueminimo'] : 5;
+
+  linha[colId] = id;
+  linha[colNome] = nomeLimpo;
+  linha[colCat] = categoriaLimpa;
+  linha[colPreco] = precoNum;
+  linha[colEst] = estIni;
+  linha[colMin] = estMin;
+
+  sh.appendRow(linha);
 
   if (estIni > 0) {
     var agora = new Date();
-    var tz = Session.getScriptTimeZone();
+    var tz = Session.getScriptTimeZone() || 'America/Fortaleza';
     getSpreadsheet_().getSheetByName(NOME_ABA_ESTOQUE_MOV).appendRow([
       'MOV-' + agora.getTime(),
       Utilities.formatDate(agora, tz, 'dd/MM/yyyy'),
       Utilities.formatDate(agora, tz, 'HH:mm:ss'),
       id,
-      String(nome || '').trim(),
+      nomeLimpo,
       'ENTRADA',
       estIni,
       0,
@@ -1316,12 +1863,13 @@ function cadastrarProduto(nome, categoria, preco, estoqueInicial, estoqueMinimo,
     ]);
   }
 
+  SpreadsheetApp.flush();
   return listarProdutosComEstoque_();
 }
 
 function editarProdutoSistema(dados, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
   var lastRow = sh.getLastRow();
@@ -1330,8 +1878,8 @@ function editarProdutoSistema(dados, usuarioOperador, codigoLink) {
 
   var id = String((dados && dados.id) || '').trim();
   var nome = String((dados && dados.nome) || '').trim();
-  var categoria = String((dados && dados.categoria) || 'Cardápio').trim();
-  var precoNum = Number(Number((dados && dados.preco) || 0).toFixed(2));
+  var categoria = String((dados && dados.categoria) || 'Cardapio').trim();
+  var precoNum = normalizarPrecoMoeda_((dados && dados.preco) || 0);
   var estMin = Math.max(0, parseInt((dados && dados.estoqueMinimo !== undefined && dados.estoqueMinimo !== '') ? dados.estoqueMinimo : 5, 10) || 0);
 
   if (!id) throw new Error('ID do produto nao informado.');
@@ -1372,7 +1920,7 @@ function editarProdutoSistema(dados, usuarioOperador, codigoLink) {
 
 function excluirProdutoSistema(produtoId, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   garantirEstruturaPlanilha_();
   var id = String(produtoId || '').trim();
   if (!id) throw new Error('ID do produto nao informado.');
@@ -1417,7 +1965,7 @@ function excluirProdutoSistema(produtoId, usuarioOperador, codigoLink) {
 
 function movimentarEstoque(produtoId, tipoMov, quantidade, operador, observacao, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(operador);
+  exigirTesteLiberado_(operador, codigoLink);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_PRODUTOS);
   var lastRow = sh.getLastRow();
@@ -1535,8 +2083,10 @@ function baixarEstoqueItensVendidos_(itensVendidos, idVenda, mesaNum, operador) 
 
 function fecharMesaDividida(numeroMesa, dadosFechamento, codigoLink) {
   var cfg = dadosFechamento || {};
-  exigirLinkDemoValido_(codigoLink || cfg.codigoLink, false);
-  exigirTesteLiberado_(cfg.usuarioOperador);
+  var codigoEfetivo = codigoLink || cfg.codigoLink;
+  exigirLinkDemoValido_(codigoEfetivo, false);
+  exigirTesteLiberado_(cfg.usuarioOperador, codigoEfetivo);
+  var sessaoAberta = exigirCaixaAberto_(cfg.usuarioOperador, cfg.perfilOperador);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -1553,15 +2103,15 @@ function fecharMesaDividida(numeroMesa, dadosFechamento, codigoLink) {
     var saldoRestanteMesa = calcMesa.saldoRestante;
     var pagosParciaisAnteriores = Array.isArray(mesa.pagosParciais) ? mesa.pagosParciais : [];
 
-    var pix = Number(Number(cfg.pix || 0).toFixed(2));
-    var dinheiroEntregue = Number(Number(cfg.dinheiro || 0).toFixed(2));
-    var cartao = Number(Number(cfg.cartao || 0).toFixed(2));
+    var pix = normalizarPrecoMoeda_(cfg.pix || 0);
+    var dinheiroEntregue = normalizarPrecoMoeda_(cfg.dinheiro || 0);
+    var cartao = normalizarPrecoMoeda_(cfg.cartao || 0);
     var fiadosEntrada = Array.isArray(cfg.fiados) ? cfg.fiados : [];
     var clienteMesa = limparNomeCliente_(cfg.clienteMesa || mesa.cliente || '');
 
     var totalFiado = 0;
     for (var f = 0; f < fiadosEntrada.length; f++) {
-      totalFiado += Number(fiadosEntrada[f].valor || 0);
+      totalFiado += normalizarPrecoMoeda_(fiadosEntrada[f].valor || 0);
     }
     totalFiado = Number(totalFiado.toFixed(2));
 
@@ -1577,22 +2127,23 @@ function fecharMesaDividida(numeroMesa, dadosFechamento, codigoLink) {
     var dataStr = Utilities.formatDate(agora, tz, 'dd/MM/yyyy');
     var horaStr = Utilities.formatDate(agora, tz, 'HH:mm:ss');
     var idVenda = 'VND-' + agora.getTime();
+    var tagSessao = sessaoAberta ? ' [SESSAO:' + sessaoAberta.idSessao + ']' : '';
 
     var itensCopia = mesa.itens.map(function(x) {
       var qtd = Number(x.qtd || 1);
-      var preco = Number(x.preco || 0);
-      var sub = x.subtotal !== undefined ? Number(x.subtotal) : Number((qtd * preco).toFixed(2));
+      var preco = normalizarPrecoMoeda_(x.preco || 0);
+      var sub = x.subtotal !== undefined ? normalizarPrecoMoeda_(x.subtotal) : Number((qtd * preco).toFixed(2));
       return {
         id: String(x.id || ''),
         nome: String(x.nome || ''),
-        preco: Number(preco.toFixed(2)),
+        preco: preco,
         qtd: qtd,
         subtotal: Number(sub.toFixed(2))
       };
     });
 
     var itensJsonString = JSON.stringify(itensCopia);
-    var detalhesItens = itensCopia.map(function(x) { return x.qtd + 'x ' + x.nome; }).join(', ');
+    var detalhesItens = itensCopia.map(function(x) { return x.qtd + 'x ' + x.nome; }).join(', ') + tagSessao;
 
     var shVendas = getSpreadsheet_().getSheetByName(NOME_ABA_VENDAS);
     if (pix > 0) {
@@ -1609,7 +2160,7 @@ function fecharMesaDividida(numeroMesa, dadosFechamento, codigoLink) {
     var fiadosCriados = [];
     for (var i = 0; i < fiadosEntrada.length; i++) {
       var itemF = fiadosEntrada[i];
-      var valF = Number(Number(itemF.valor || 0).toFixed(2));
+      var valF = normalizarPrecoMoeda_(itemF.valor || 0);
       if (valF <= 0) continue;
       var nomeCli = limparNomeCliente_(itemF.cliente) || clienteMesa || 'Cliente';
       var obsF = String(itemF.observacao || '').trim();
@@ -1698,7 +2249,7 @@ function obterFiadosAbertos() {
     var r = rows[i];
     if (!r[colId] && !r[colCliente]) continue;
     var status = String(r[colStatus] || 'ABERTO').trim().toUpperCase();
-    var valor = Number(r[colValor] || 0);
+    var valor = normalizarPrecoMoeda_(r[colValor] || 0);
     if (status === 'PAGO' || status === 'QUITADO' || valor <= 0) continue;
 
     var rawData = r[colData];
@@ -1716,7 +2267,7 @@ function obterFiadosAbertos() {
       mesa: formatarNumeroMesa_(r[colMesa] || '01'),
       cliente: limparNomeCliente_(r[colCliente]) || String(r[colCliente] || ''),
       observacao: String(r[colObs] || ''),
-      total: Number(valor.toFixed(2)),
+      total: valor,
       status: status,
       itens: itensParsed,
       itensJson: typeof rawItens === 'string' ? rawItens : JSON.stringify(itensParsed)
@@ -1725,9 +2276,10 @@ function obterFiadosAbertos() {
   return lista;
 }
 
-function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador, codigoLink) {
+function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador, codigoLink, perfilOperador) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
+  var sessaoAberta = exigirCaixaAberto_(usuarioOperador, perfilOperador);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_FIADO);
   var lastRow = sh.getLastRow();
@@ -1736,8 +2288,8 @@ function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador, codigo
   var rows = sh.getRange(2, 1, lastRow - 1, 11).getValues();
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i][0]) === String(idFiado)) {
-      var saldoAtual = Number(rows[i][6] || 0);
-      var pago = Number(Number(valorPago || 0).toFixed(2));
+      var saldoAtual = normalizarPrecoMoeda_(rows[i][6] || 0);
+      var pago = normalizarPrecoMoeda_(valorPago || 0);
       if (pago <= 0) throw new Error('Valor de pagamento invalido.');
       if (pago > saldoAtual + 0.009) throw new Error('Valor maior que o saldo devedor.');
 
@@ -1747,6 +2299,7 @@ function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador, codigo
       var tz = Session.getScriptTimeZone();
       var dataStr = Utilities.formatDate(agora, tz, 'dd/MM/yyyy');
       var horaStr = Utilities.formatDate(agora, tz, 'HH:mm:ss');
+      var tagSessao = sessaoAberta ? ' [SESSAO:' + sessaoAberta.idSessao + ']' : '';
 
       sh.getRange(i + 2, 7).setValue(novoSaldo);
       sh.getRange(i + 2, 8).setValue(quitouTotal ? 'PAGO' : 'ABERTO');
@@ -1762,7 +2315,7 @@ function abaterFiado(idFiado, valorPago, formaPagamento, usuarioOperador, codigo
         String(formaPagamento || 'Dinheiro'),
         pago,
         'Fiado: ' + String(rows[i][4] || ''),
-        quitouTotal ? 'Quitacao total' : 'Abatimento parcial'
+        (quitouTotal ? 'Quitacao total' : 'Abatimento parcial') + tagSessao
       ]);
 
       return {
@@ -1796,12 +2349,12 @@ function obterResumoCaixaHoje() {
       var r = rows[i];
       var dStr = r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'dd/MM/yyyy') : String(r[1] || '').trim();
       if (dStr !== hojeStr) continue;
-      var forma = String(r[4] || '').trim().toLowerCase();
-      var val = Number(r[5] || 0);
+      var forma = normalizarTextoChave_(r[4]);
+      var val = normalizarPrecoMoeda_(r[5] || 0);
       if (val <= 0) continue;
       if (forma === 'dinheiro') dinheiro += val;
       else if (forma === 'pix') pix += val;
-      else if (forma === 'cartão' || forma === 'cartao') cartao += val;
+      else if (forma === 'cartao') cartao += val;
       qtd++;
     }
   }
@@ -1840,12 +2393,12 @@ function obterRelatorioGeral(filtroData) {
       if (filtroLimpo && dStr !== filtroLimpo) continue;
 
       var forma = String(r[4] || '').trim();
-      var val = Number(r[5] || 0);
-      var fLower = forma.toLowerCase();
+      var val = normalizarPrecoMoeda_(r[5] || 0);
+      var fLower = normalizarTextoChave_(forma);
 
       if (fLower === 'pix') pixTotal += val;
       else if (fLower === 'dinheiro') dinheiroTotal += val;
-      else if (fLower === 'cartão' || fLower === 'cartao') cartaoTotal += val;
+      else if (fLower === 'cartao') cartaoTotal += val;
 
       vendasLista.push({
         id: String(r[0] || ''),
@@ -1853,7 +2406,7 @@ function obterRelatorioGeral(filtroData) {
         hora: hStr,
         mesa: String(r[3] || ''),
         forma: forma,
-        valor: Number(val.toFixed(2)),
+        valor: val,
         origem: String(r[6] || '')
       });
     }
@@ -1873,7 +2426,7 @@ function obterRelatorioGeral(filtroData) {
       if (filtroLimpo && fdStr !== filtroLimpo) continue;
 
       var st = String(fr[7] || 'ABERTO').trim().toUpperCase();
-      var fVal = Number(fr[6] || 0);
+      var fVal = normalizarPrecoMoeda_(fr[6] || 0);
       var pago = st === 'PAGO' || st === 'QUITADO';
       if (!pago && fVal > 0) {
         fiadoAbertoTotal += fVal;
@@ -1885,7 +2438,7 @@ function obterRelatorioGeral(filtroData) {
         hora: fhStr,
         mesa: String(fr[3] || ''),
         cliente: limparNomeCliente_(fr[4]) || String(fr[4] || ''),
-        valor: Number(fVal.toFixed(2)),
+        valor: fVal,
         status: st,
         formaPagamentoQuitacao: String(fr[9] || '')
       });
@@ -1929,7 +2482,7 @@ function listarUsuariosSistema() {
 
 function salvarUsuarioSistema(dados, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_USUARIOS);
   var id = String((dados && dados.id) || '').trim();
@@ -1957,7 +2510,7 @@ function salvarUsuarioSistema(dados, usuarioOperador, codigoLink) {
 
 function excluirUsuarioSistema(id, usuarioOperador, codigoLink) {
   exigirLinkDemoValido_(codigoLink, false);
-  exigirTesteLiberado_(usuarioOperador);
+  exigirTesteLiberado_(usuarioOperador, codigoLink);
   garantirEstruturaPlanilha_();
   var sh = getSpreadsheet_().getSheetByName(NOME_ABA_USUARIOS);
   var lastRow = sh.getLastRow();
