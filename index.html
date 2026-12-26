@@ -29,6 +29,7 @@
       --text-main: #0f172a;
       --text-muted: #475569;
     }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -273,6 +274,16 @@
       border: 1px solid var(--border);
     }
 
+    .btn-link-suave {
+      background: transparent;
+      border: none;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -291,6 +302,11 @@
     .menu-card:hover {
       transform: translateY(-2px);
       border-color: var(--gold);
+    }
+
+    .menu-card.destaque-express {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.09), var(--bg-card));
     }
 
     .menu-icon {
@@ -395,6 +411,7 @@
       font-size: 1rem;
       font-weight: 900;
       color: var(--gold);
+      font-variant-numeric: tabular-nums;
     }
 
     .mesa-sub-parcial {
@@ -404,28 +421,37 @@
     }
 
     .comanda-item {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 115px auto;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
+    }
+
+    .item-info {
+      min-width: 0;
     }
 
     .item-nome {
       font-weight: 700;
       font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-detalhe {
       font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .item-sub {
       font-weight: 800;
       color: var(--gold);
       white-space: nowrap;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     .btn-rem {
@@ -464,6 +490,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-top: 12px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
@@ -473,6 +500,9 @@
       font-size: 1.35rem;
       font-weight: 900;
       color: var(--green);
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .fiado-card, .estoque-card, .relatorio-item {
@@ -524,6 +554,7 @@
       font-weight: 900;
       color: var(--orange);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .fiado-acoes {
@@ -641,6 +672,129 @@
       margin-bottom: 12px;
     }
 
+    .express-lista-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .express-item-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .express-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .express-qtd-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .express-qtd-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .fc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .fc-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .fc-card.destaque {
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .fc-card-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .fc-card-valor {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fc-card-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .fc-campo-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .fc-status {
+      margin-top: 7px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .fc-status.neutro {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .fc-status.ok {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .fc-status.falta {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .fc-status.sobra {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
     .modal-overlay {
       display: none;
       position: fixed;
@@ -681,6 +835,10 @@
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-box.modal-caixa-amplo {
+      max-width: 540px;
     }
 
     .modal-box.tipo-erro {
@@ -736,6 +894,16 @@
       color: var(--text-muted);
       margin-top: 14px;
     }
+
+    @media (max-width: 560px) {
+      .fc-grid {
+        grid-template-columns: 1fr;
+      }
+      .comanda-item {
+        grid-template-columns: minmax(0, 1fr) 96px auto;
+        gap: 8px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -750,7 +918,7 @@
         <img id="header-logo-img" class="brand-logo" alt="Logo PDV - DEMONSTRAÇÃO">
         <div>
           <div class="brand-title">PDV - DEMONSTRAÇÃO</div>
-          <div id="header-subtitulo" class="brand-sub">Ambiente demonstrativo de mesas, caixa e gestao</div>
+          <div id="header-subtitulo" class="brand-sub">Ambiente demonstrativo de mesas, caixa e gestão</div>
         </div>
       </div>
       <div class="header-actions">
@@ -768,7 +936,7 @@
           <img id="login-logo-img" class="login-logo" alt="Logo PDV - DEMONSTRAÇÃO">
           <div class="login-brand-name">PDV - DEMONSTRAÇÃO</div>
           <h2 style="font-size:1.15rem; font-weight:900;">Entrar no PDV</h2>
-          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Selecione um perfil rapido ou informe suas credenciais</p>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Selecione um perfil rápido ou informe suas credenciais</p>
         </div>
 
         <div id="login-perfil-pills" class="perfil-pills">
@@ -779,8 +947,8 @@
         </div>
 
         <div class="form-group">
-          <label for="login-usuario">Usuario</label>
-          <input id="login-usuario" type="text" class="form-control" placeholder="Ex: admin, caixa ou atendente">
+          <label for="login-usuario">Usuário</label>
+          <input id="login-usuario" type="text" class="form-control" placeholder="Ex.: admin, caixa ou atendente">
         </div>
         <div class="form-group">
           <label for="login-senha">Senha</label>
@@ -796,7 +964,12 @@
         <div class="menu-card" onclick="irParaTela('mesas')">
           <div class="menu-icon">🍽️</div>
           <div class="menu-titulo">Mesas e Comandas</div>
-          <div class="menu-desc">Lancar itens, gerenciar clientes, parciais e fechar mesas</div>
+          <div class="menu-desc">Lançar itens, gerenciar clientes, parciais e fechar mesas</div>
+        </div>
+        <div id="card-menu-express" class="menu-card destaque-express" onclick="abrirModalVendaExpress()">
+          <div class="menu-icon">⚡</div>
+          <div class="menu-titulo">Venda Express</div>
+          <div class="menu-desc">Venda rápida no balcão/viagem com baixa de estoque e caixa</div>
         </div>
         <div id="card-menu-fiado" class="menu-card" onclick="irParaTela('fiado')">
           <div class="menu-icon">📒</div>
@@ -806,32 +979,32 @@
         <div id="card-menu-estoque" class="menu-card" onclick="irParaTela('estoque')">
           <div class="menu-icon">📦</div>
           <div class="menu-titulo">Estoque</div>
-          <div class="menu-desc">Acompanhar saldo fisico, disponivel e reposicoes</div>
+          <div class="menu-desc">Acompanhar saldo físico, disponível e reposições</div>
         </div>
         <div id="card-menu-produtos" class="menu-card" onclick="irParaTela('produtos')">
           <div class="menu-icon">🏷️</div>
           <div class="menu-titulo">Novo Produto</div>
-          <div class="menu-desc">Cadastrar itens no cardapio e estoque inicial</div>
+          <div class="menu-desc">Cadastrar itens no cardápio e estoque inicial</div>
         </div>
         <div id="card-menu-caixa" class="menu-card" onclick="irParaTela('caixa')">
           <div class="menu-icon">💰</div>
           <div class="menu-titulo">Caixa do Dia</div>
-          <div class="menu-desc">Abrir/fechar turno e ver resumo por forma de pagamento</div>
+          <div class="menu-desc">Abrir/fechar turno, sangria, suprimento e resumo</div>
         </div>
         <div id="card-menu-relatorio" class="menu-card" onclick="irParaTela('relatorio')">
           <div class="menu-icon">📊</div>
-          <div class="menu-titulo">Relatorios</div>
-          <div class="menu-desc">Filtrar vendas, lancamentos de caixa e fiados</div>
+          <div class="menu-titulo">Relatórios</div>
+          <div class="menu-desc">Filtrar vendas, lançamentos de caixa e fiados</div>
         </div>
         <div id="card-menu-usuarios" class="menu-card" onclick="irParaTela('usuarios')">
           <div class="menu-icon">👥</div>
-          <div class="menu-titulo">Usuarios</div>
+          <div class="menu-titulo">Usuários</div>
           <div class="menu-desc">Gerenciar acessos e perfis do sistema</div>
         </div>
         <div class="menu-card" onclick="irParaTela('instrucoes')">
           <div class="menu-icon">📘</div>
-          <div class="menu-titulo">Instrucoes de Uso</div>
-          <div class="menu-desc">Guia rapido para operar mesas, caixa, fiado e estoque</div>
+          <div class="menu-titulo">Instruções de Uso</div>
+          <div class="menu-desc">Guia rápido para operar mesas, caixa, fiado e estoque</div>
         </div>
       </div>
       <div id="credito-menu" class="credito-rodape"></div>
@@ -841,8 +1014,8 @@
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <div>
-            <h3 style="font-size:1.05rem; font-weight:900;">Instrucoes de Uso do PDV</h3>
-            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">PDV - DEMONSTRAÇÃO · Guia operacional rapido</div>
+            <h3 style="font-size:1.05rem; font-weight:900;">Instruções de Uso do PDV</h3>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">PDV - DEMONSTRAÇÃO · Guia operacional rápido</div>
           </div>
           <button type="button" class="btn btn-sec btn-sm" onclick="irParaInicio()">Voltar ao Menu</button>
         </div>
@@ -850,38 +1023,39 @@
         <div class="instrucao-bloco">
           <div class="instrucao-titulo">1. Acesso e Perfis</div>
           <ul class="instrucao-lista">
-            <li>Na tela inicial, toque em um atalho (<strong>Todos</strong>, <strong>ADM</strong>, <strong>Caixa</strong> ou <strong>Atend.</strong>) ou informe usuario e senha cadastrados na aba <strong>Usuarios</strong>.</li>
-            <li><strong>Atendente</strong> lanca itens em mesas, vincula cliente e consulta o <strong>Estoque</strong>.</li>
-            <li><strong>Caixa</strong> acessa tambem <strong>Controle de Fiado</strong>, <strong>Novo Produto</strong>, <strong>Caixa do Dia</strong> e <strong>Relatorios</strong>.</li>
-            <li><strong>ADM</strong> tem acesso completo, incluindo <strong>Usuarios</strong>.</li>
+            <li>Na tela inicial, toque em um atalho (<strong>Todos</strong>, <strong>ADM</strong>, <strong>Caixa</strong> ou <strong>Atend.</strong>) ou informe usuário e senha cadastrados na aba <strong>Usuários</strong>.</li>
+            <li><strong>Atendente</strong> lança itens em mesas, vincula cliente e consulta o <strong>Estoque</strong>.</li>
+            <li><strong>Caixa</strong> acessa também <strong>Venda Express</strong>, <strong>Controle de Fiado</strong>, <strong>Novo Produto</strong>, <strong>Caixa do Dia</strong> e <strong>Relatórios</strong>.</li>
+            <li><strong>ADM</strong> tem acesso completo, incluindo <strong>Usuários</strong>.</li>
           </ul>
         </div>
 
         <div class="instrucao-bloco">
-          <div class="instrucao-titulo">2. Mesas, Comandas e Remocao com Justificativa</div>
+          <div class="instrucao-titulo">2. Mesas, Venda Express e Remoção com Justificativa</div>
           <ul class="instrucao-lista">
             <li>Toque em uma mesa (<strong>01 a 20</strong>), preencha o nome do cliente (opcional), escolha o produto e a quantidade e toque em <strong>+ Lançar</strong>.</li>
-            <li>O sistema respeita o saldo disponivel do estoque (descontando o que ja esta reservado nas mesas abertas).</li>
-            <li>Para remover um item da comanda, toque em <strong>X</strong>, digite a <strong>justificativa obrigatoria</strong> e confirme.</li>
+            <li>Use <strong>Venda Express</strong> para vendas diretas no balcão/viagem com baixa imediata de estoque e lançamento no caixa.</li>
+            <li>Para remover um item da comanda, toque em <strong>X</strong>, digite a <strong>justificativa obrigatória</strong> e confirme.</li>
           </ul>
         </div>
 
         <div class="instrucao-bloco">
-          <div class="instrucao-titulo">3. Abertura de Caixa, Parcial e Fechamento de Mesa</div>
+          <div class="instrucao-titulo">3. Abertura de Caixa, Sangria, Suprimento e Fechamento</div>
           <ul class="instrucao-lista">
-            <li>Perfis <strong>CAIXA</strong> e <strong>ADM</strong> devem abrir o caixa (informando fundo inicial) antes de lançar pagamentos parciais, fechar mesas ou abater fiados.</li>
-            <li>Use <strong>Pagamento Parcial</strong> quando uma pessoa da mesa pagar a sua parte antes do encerramento; o valor entra no caixa e o saldo restante fica atualizado na comanda.</li>
-            <li>Use <strong>Fechar Mesa / Receber</strong> para dividir o saldo restante entre <strong>Pix</strong>, <strong>Dinheiro</strong> (com calculo de troco), <strong>Cartão</strong> ou <strong>Fiado</strong>.</li>
+            <li>Perfis <strong>CAIXA</strong> e <strong>ADM</strong> devem abrir o caixa (informando fundo inicial) antes de lançar pagamentos parciais, fechar mesas, abater fiados ou concluir Venda Express.</li>
+            <li>Use <strong>Sangria</strong> para retirar dinheiro da gaveta (ex.: cofre) e <strong>Suprimento</strong> para reforçar troco durante o turno.</li>
+            <li>Use <strong>Pagamento Parcial</strong> quando uma pessoa da mesa pagar a sua parte antes do encerramento.</li>
+            <li>Use <strong>Fechar Mesa / Receber</strong> para dividir o saldo restante entre <strong>Pix</strong>, <strong>Dinheiro</strong> (com cálculo de troco), <strong>Cartão</strong> ou <strong>Fiado</strong>.</li>
           </ul>
         </div>
 
         <div class="instrucao-bloco">
-          <div class="instrucao-titulo">4. Produtos, Estoque, Fiado e Relatorios</div>
+          <div class="instrucao-titulo">4. Produtos, Estoque, Fiado e Relatórios</div>
           <ul class="instrucao-lista">
-            <li>Em <strong>Novo Produto</strong>, cadastre nome, categoria, preco de venda, estoque inicial e estoque minimo.</li>
-            <li>Em <strong>Estoque</strong>, voce pode <strong>Repor / Ajustar</strong> saldo, <strong>Editar</strong> dados do produto ou <strong>Excluir</strong> itens sem lancamento em mesa aberta.</li>
-            <li>Em <strong>Controle de Fiado</strong>, filtre por cliente, mesa ou observacao e clique em <strong>Abater Parte</strong> ou <strong>Quitar Tudo</strong>.</li>
-            <li>Em <strong>Caixa do Dia</strong> e <strong>Relatorios</strong>, acompanhe entradas por forma de pagamento, fiados em aberto e filtros por data.</li>
+            <li>Em <strong>Novo Produto</strong>, cadastre nome, categoria, preço de venda, estoque inicial e estoque mínimo.</li>
+            <li>Em <strong>Estoque</strong>, você pode <strong>Repor / Ajustar</strong> saldo, <strong>Editar</strong> dados do produto ou <strong>Excluir</strong> itens sem lançamento em mesa aberta.</li>
+            <li>Em <strong>Controle de Fiado</strong>, filtre por cliente, mesa ou observação e clique em <strong>Abater Parte</strong> ou <strong>Quitar Tudo</strong>.</li>
+            <li>Em <strong>Caixa do Dia</strong> e <strong>Relatórios</strong>, acompanhe entradas por forma de pagamento, fiados em aberto e filtros por data.</li>
           </ul>
         </div>
       </div>
@@ -891,7 +1065,10 @@
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
           <h3 style="font-size:1rem; font-weight:800;">Mesas (01 a 20)</h3>
-          <button type="button" class="btn btn-sec btn-sm" onclick="recarregarTudo()">Atualizar Mesas</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btn-mesas-express" type="button" class="btn btn-green btn-sm" onclick="abrirModalVendaExpress()">⚡ Venda Express</button>
+            <button type="button" class="btn btn-sec btn-sm" onclick="recarregarTudo()">Atualizar Mesas</button>
+          </div>
         </div>
         <div id="grid-mesas" class="mesas-grid"></div>
       </div>
@@ -904,7 +1081,7 @@
             <h3 id="titulo-mesa-atual" style="font-size:1.1rem; font-weight:900;">Mesa 01</h3>
             <div id="comanda-atendente-fixo" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
           </div>
-          <button type="button" class="btn btn-sec btn-sm" onclick="irParaTela('mesas')">Voltar as Mesas</button>
+          <button type="button" class="btn btn-sec btn-sm" onclick="irParaTela('mesas')">Voltar às Mesas</button>
         </div>
 
         <div class="row-2" style="grid-template-columns: 1fr auto; align-items:end;">
@@ -952,7 +1129,7 @@
           <button type="button" class="btn btn-sec btn-sm" onclick="carregarFiados()">Atualizar Fiados</button>
         </div>
         <div class="form-group" style="margin-bottom:0;">
-          <input id="busca-fiado" type="text" class="form-control" placeholder="Buscar por cliente, mesa ou observacao..." oninput="renderizarFiados()">
+          <input id="busca-fiado" type="text" class="form-control" placeholder="Buscar por cliente, mesa ou observação..." oninput="renderizarFiados()">
         </div>
       </div>
       <div id="lista-fiados"></div>
@@ -966,7 +1143,7 @@
             <div id="est-total-itens" style="font-size:1.25rem; font-weight:900;">0</div>
           </div>
           <div>
-            <div style="font-size:0.76rem; color:var(--text-muted);">Estoque Critico / Baixo</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Estoque Crítico / Baixo</div>
             <div id="est-total-criticos" style="font-size:1.25rem; font-weight:900; color:var(--red);">0</div>
           </div>
         </div>
@@ -974,7 +1151,7 @@
           <input id="busca-estoque" type="text" class="form-control" placeholder="Buscar produto ou categoria..." oninput="renderizarEstoque()">
           <select id="filtro-estoque" class="form-control" onchange="renderizarEstoque()">
             <option value="TODOS">Todos os itens</option>
-            <option value="CRITICO">Somente criticos</option>
+            <option value="CRITICO">Somente críticos</option>
           </select>
           <button type="button" class="btn btn-sec btn-sm" onclick="limparFiltroEstoque()">Limpar</button>
         </div>
@@ -987,23 +1164,23 @@
         <h3 style="font-size:1rem; font-weight:800; margin-bottom:12px;">Cadastrar Novo Produto</h3>
         <div class="form-group">
           <label for="prod-nome">Nome do Produto</label>
-          <input id="prod-nome" type="text" class="form-control" placeholder="Ex: Cerveja Lata 350ml">
+          <input id="prod-nome" type="text" class="form-control" placeholder="Ex.: Cerveja Lata 350ml">
         </div>
         <div class="form-group">
           <label for="prod-categoria">Categoria</label>
           <select id="prod-categoria" class="form-control" onchange="aoAlterarCategoriaProduto()">
             <option value="Cervejas">Cervejas</option>
-            <option value="Refrigerantes e Aguas">Refrigerantes e Aguas</option>
+            <option value="Refrigerantes e Águas">Refrigerantes e Águas</option>
             <option value="Doses e Destilados">Doses e Destilados</option>
-            <option value="Petiscos e Porcoes">Petiscos e Porcoes</option>
-            <option value="Conveniencia">Conveniencia</option>
+            <option value="Petiscos e Porções">Petiscos e Porções</option>
+            <option value="Conveniência">Conveniência</option>
             <option value="OUTRA">Outra categoria...</option>
           </select>
           <input id="prod-categoria-custom" type="text" class="form-control" style="display:none; margin-top:8px;" placeholder="Digite a categoria">
         </div>
         <div class="row-2">
           <div class="form-group" style="margin-bottom:0;">
-            <label for="prod-preco">Preco de Venda (R$)</label>
+            <label for="prod-preco">Preço de Venda (R$)</label>
             <input id="prod-preco" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
           </div>
           <div class="form-group" style="margin-bottom:0;">
@@ -1012,7 +1189,7 @@
           </div>
         </div>
         <div class="form-group">
-          <label for="prod-estoque-minimo">Estoque Minimo</label>
+          <label for="prod-estoque-minimo">Estoque Mínimo</label>
           <input id="prod-estoque-minimo" type="number" min="0" class="form-control" value="5">
         </div>
         <button type="button" class="btn btn-green" onclick="salvarNovoProduto()">Salvar Produto</button>
@@ -1029,14 +1206,17 @@
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="btn-abrir-caixa-tela" type="button" class="btn btn-green btn-sm" onclick="abrirModalAbrirCaixa()">Abrir Caixa</button>
+            <button id="btn-sangria-caixa-tela" type="button" class="btn btn-gold btn-sm" style="display:none;" onclick="abrirModalMovCaixa('SANGRIA')">Sangria</button>
+            <button id="btn-suprimento-caixa-tela" type="button" class="btn btn-sec btn-sm" style="display:none;" onclick="abrirModalMovCaixa('SUPRIMENTO')">Suprimento</button>
             <button id="btn-fechar-caixa-tela" type="button" class="btn btn-red btn-sm" style="display:none;" onclick="abrirModalFecharCaixa()">Fechar Caixa</button>
             <button type="button" class="btn btn-sec btn-sm" onclick="carregarCaixa()">Atualizar Caixa</button>
           </div>
         </div>
         <div class="row-2">
           <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
-            <div style="font-size:0.76rem; color:var(--text-muted);">Dinheiro</div>
-            <div id="caixa-dinheiro" style="font-size:1.1rem; font-weight:900; margin-top:4px;">R$ 0,00</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Dinheiro (Sessão)</div>
+            <div id="caixa-dinheiro" style="font-size:1.1rem; font-weight:900; margin-top:4px;">Fechado</div>
+            <div id="caixa-dinheiro-dia-sub" style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">Dia: R$ 0,00</div>
           </div>
           <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
             <div style="font-size:0.76rem; color:var(--text-muted);">Pix</div>
@@ -1049,18 +1229,42 @@
             <div id="caixa-cartao" style="font-size:1.1rem; font-weight:900; margin-top:4px;">R$ 0,00</div>
           </div>
           <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
-            <div style="font-size:0.76rem; color:var(--text-muted);">Lancamentos</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Lançamentos</div>
             <div id="caixa-qtd" style="font-size:1.1rem; font-weight:900; margin-top:4px;">0</div>
           </div>
         </div>
+        <div class="row-2">
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Sangrias (Turno)</div>
+            <div id="caixa-sangrias-turno" style="font-size:1.05rem; font-weight:900; color:var(--red); margin-top:4px;">R$ 0,00</div>
+          </div>
+          <div class="card-box" style="margin-bottom:0; background:var(--bg-card-2);">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Suprimentos (Turno)</div>
+            <div id="caixa-suprimentos-turno" style="font-size:1.05rem; font-weight:900; color:var(--blue); margin-top:4px;">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="resumo-parciais-box" style="margin-top:0; margin-bottom:10px;">
+          <div class="resumo-parciais-linha">
+            <span>Saldo esperado em dinheiro (gaveta da sessão):</span>
+            <strong id="caixa-saldo-esperado-turno" style="color:var(--gold);">—</strong>
+          </div>
+        </div>
         <div class="total-comanda-box">
-          <strong>TOTAL NO CAIXA DO DIA</strong>
+          <div>
+            <strong>FATURAMENTO DO DIA</strong>
+            <div style="font-size:0.72rem; color:var(--text-muted);">Dinheiro do dia + Pix + Cartão (não é só a gaveta)</div>
+          </div>
           <div id="caixa-total-dia" class="total-comanda-valor">R$ 0,00</div>
         </div>
       </div>
 
       <div class="card-box">
-        <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:10px;">Historico Recente de Sessoes</h4>
+        <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:10px;">Sangrias e Suprimentos da Sessão</h4>
+        <div id="caixa-movimentos-sessao"></div>
+      </div>
+
+      <div class="card-box">
+        <h4 style="font-size:0.95rem; font-weight:800; margin-bottom:10px;">Histórico Recente de Sessões</h4>
         <div id="caixa-historico-sessoes"></div>
       </div>
     </section>
@@ -1069,7 +1273,7 @@
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <div>
-            <h3 style="font-size:1rem; font-weight:800;">Relatorio Geral</h3>
+            <h3 style="font-size:1rem; font-weight:800;">Relatório Geral</h3>
             <div id="relatorio-data-label" style="font-size:0.8rem; color:var(--text-muted);">Hoje</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1114,7 +1318,7 @@
 
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <h4 style="font-size:0.95rem; font-weight:800;">Fiados no Periodo</h4>
+          <h4 style="font-size:0.95rem; font-weight:800;">Fiados no Período</h4>
           <div>
             <strong id="rel-fiados-soma-filtrada" style="color:var(--orange);">R$ 0,00</strong>
             <div id="rel-fiados-detalhe-soma" style="font-size:0.72rem; color:var(--text-muted);"></div>
@@ -1133,7 +1337,7 @@
 
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <h4 style="font-size:0.95rem; font-weight:800;">Lancamentos de Caixa</h4>
+          <h4 style="font-size:0.95rem; font-weight:800;">Lançamentos de Caixa</h4>
           <strong id="rel-caixa-soma-filtrada" style="color:var(--green);">R$ 0,00</strong>
         </div>
         <div class="row-2" style="grid-template-columns: 1.5fr 1fr auto;">
@@ -1152,16 +1356,16 @@
 
     <section id="screen-usuarios" class="screen">
       <div class="card-box">
-        <h3 style="font-size:1rem; font-weight:800; margin-bottom:12px;">Cadastro / Edicao de Usuario</h3>
+        <h3 style="font-size:1rem; font-weight:800; margin-bottom:12px;">Cadastro / Edição de Usuário</h3>
         <input id="usr-edit-id" type="hidden">
         <div class="row-2">
           <div class="form-group" style="margin-bottom:0;">
-            <label for="usr-login">Usuario</label>
-            <input id="usr-login" type="text" class="form-control" placeholder="Ex: joao">
+            <label for="usr-login">Usuário</label>
+            <input id="usr-login" type="text" class="form-control" placeholder="Ex.: joao">
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="usr-senha">Senha</label>
-            <input id="usr-senha" type="text" class="form-control" placeholder="Ex: 1234">
+            <input id="usr-senha" type="text" class="form-control" placeholder="Ex.: 1234">
           </div>
         </div>
         <div class="row-2">
@@ -1177,17 +1381,89 @@
             <label for="usr-ativo">Ativo</label>
             <select id="usr-ativo" class="form-control">
               <option value="SIM">SIM</option>
-              <option value="NAO">NAO</option>
+              <option value="NAO">NÃO</option>
             </select>
           </div>
         </div>
         <div class="row-2" style="margin-bottom:0;">
           <button type="button" class="btn btn-sec" onclick="limparFormUsuario()">Limpar</button>
-          <button type="button" class="btn btn-green" onclick="salvarUsuarioForm()">Salvar Usuario</button>
+          <button type="button" class="btn btn-green" onclick="salvarUsuarioForm()">Salvar Usuário</button>
         </div>
       </div>
       <div id="lista-usuarios-cadastrados"></div>
     </section>
+  </div>
+
+  <!-- MODAL VENDA EXPRESS -->
+  <div id="modal-venda-express" class="modal-overlay">
+    <div class="modal-box modal-caixa-amplo tipo-sucesso">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.5rem;">⚡</span>
+          <div>
+            <h3 style="font-size:1.08rem; font-weight:900;">Venda Express</h3>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Balcão / Viagem · Baixa imediata no estoque e caixa</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sec btn-sm" onclick="fecharModal('modal-venda-express')">Fechar</button>
+      </div>
+
+      <div class="row-2" style="grid-template-columns: 1fr 1fr;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-cliente">Cliente / Identificação (opcional)</label>
+          <input id="express-cliente" type="text" class="form-control" placeholder="Balcão / Viagem">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-obs">Observação (opcional)</label>
+          <input id="express-obs" type="text" class="form-control" placeholder="Ex.: Para viagem">
+        </div>
+      </div>
+
+      <div class="row-2" style="grid-template-columns: 2fr 0.7fr auto; align-items:end; margin-top:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-select-produto">Produto</label>
+          <select id="express-select-produto" class="form-control"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-qtd">Qtd</label>
+          <input id="express-qtd" type="number" class="form-control" min="1" value="1">
+        </div>
+        <button type="button" class="btn btn-gold" style="width:auto;" onclick="adicionarItemVendaExpress()">+ Incluir</button>
+      </div>
+
+      <div id="express-lista-itens" class="express-lista-box">
+        <div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:10px 0;">Nenhum item adicionado.</div>
+      </div>
+
+      <div class="total-comanda-box" style="margin-top:0; padding-top:8px; margin-bottom:12px;">
+        <strong>TOTAL DA VENDA EXPRESS</strong>
+        <div id="express-total-valor" class="total-comanda-valor">R$ 0,00</div>
+      </div>
+
+      <div class="row-2" style="grid-template-columns: repeat(3, 1fr); margin-bottom:8px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-pix">Pix (R$)</label>
+          <input id="express-pix" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-dinheiro">Dinheiro (R$)</label>
+          <input id="express-dinheiro" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="express-cartao">Cartão (R$)</label>
+          <input id="express-cartao" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+        </div>
+      </div>
+
+      <div id="express-status-pagamento" style="font-size:0.82rem; font-weight:800; margin-bottom:12px; color:var(--text-muted);">
+        Adicione itens e informe o pagamento.
+      </div>
+
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="limparVendaExpress()">Limpar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarVendaExpress()">Concluir Venda Express</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL ABRIR CAIXA -->
@@ -1203,8 +1479,8 @@
         <input id="abrir-caixa-fundo" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
       </div>
       <div class="form-group">
-        <label for="abrir-caixa-obs">Observacao (opcional)</label>
-        <input id="abrir-caixa-obs" type="text" class="form-control" placeholder="Ex: Turno da noite">
+        <label for="abrir-caixa-obs">Observação (opcional)</label>
+        <input id="abrir-caixa-obs" type="text" class="form-control" placeholder="Ex.: Turno da noite">
       </div>
       <div class="row-2" style="margin-bottom:0;">
         <button type="button" class="btn btn-sec" onclick="fecharModal('modal-abrir-caixa')">Cancelar</button>
@@ -1213,23 +1489,69 @@
     </div>
   </div>
 
+  <!-- MODAL SANGRIA / SUPRIMENTO -->
+  <div id="modal-mov-caixa" class="modal-overlay modal-caixa">
+    <div id="mov-caixa-modal-box" class="modal-box tipo-alerta">
+      <div style="text-align:center; margin-bottom:12px;">
+        <div id="mov-caixa-icone" style="font-size:2rem; margin-bottom:6px;">💸</div>
+        <h3 id="mov-caixa-titulo" style="font-size:1.1rem; font-weight:900;">Movimentação de Caixa</h3>
+        <p id="mov-caixa-saldo-info" style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;"></p>
+      </div>
+      <div class="form-group">
+        <label for="mov-caixa-valor">Valor (R$)</label>
+        <input id="mov-caixa-valor" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
+      </div>
+      <div class="form-group">
+        <label for="mov-caixa-motivo">Motivo / Observação (obrigatório)</label>
+        <input id="mov-caixa-motivo" type="text" class="form-control" placeholder="Ex.: Cofre, troco extra, pagamento rápido">
+      </div>
+      <div class="row-2" style="margin-bottom:0;">
+        <button type="button" class="btn btn-sec" onclick="fecharModal('modal-mov-caixa')">Cancelar</button>
+        <button id="btn-confirmar-mov-caixa" type="button" class="btn btn-gold" onclick="confirmarMovCaixa()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL FECHAR CAIXA -->
   <div id="modal-fechar-caixa" class="modal-overlay modal-caixa">
-    <div class="modal-box tipo-alerta">
-      <div style="text-align:center; margin-bottom:10px;">
-        <div style="font-size:2rem; margin-bottom:6px;">🔒</div>
-        <h3 style="font-size:1.1rem; font-weight:900;">Fechar Caixa</h3>
-        <div id="fechar-caixa-resumo" class="recibo-pre" style="text-align:left; margin-top:10px;"></div>
+    <div class="modal-box modal-caixa-amplo tipo-alerta">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <div style="font-size:1.9rem;">🔒</div>
+        <div>
+          <h3 style="font-size:1.12rem; font-weight:900;">Fechar Caixa</h3>
+          <div id="fechar-caixa-subtitulo" style="font-size:0.78rem; color:var(--text-muted);">Conferência da gaveta em dinheiro</div>
+        </div>
       </div>
+
+      <div class="fc-grid">
+        <div class="fc-card destaque">
+          <span class="fc-card-label">Dinheiro esperado na gaveta</span>
+          <strong id="fc-esperado-dinheiro" class="fc-card-valor">R$ 0,00</strong>
+          <small id="fc-formula-dinheiro" class="fc-card-sub">Fundo + Dinheiro + Supr. − Sang.</small>
+        </div>
+        <div class="fc-card">
+          <span class="fc-card-label">Outros meios (só conferência)</span>
+          <strong id="fc-outros-meios" class="fc-card-valor" style="color:var(--text-main); font-size:0.92rem;">Pix R$ 0,00 · Cartão R$ 0,00</strong>
+          <small class="fc-card-sub">Não entram na contagem de cédulas/moedas</small>
+        </div>
+      </div>
+
       <div class="form-group">
-        <label for="fechar-caixa-contado">Valor Contado em Dinheiro (R$)</label>
-        <input id="fechar-caixa-contado" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
-        <div id="fechar-caixa-diferenca" style="font-size:0.8rem; font-weight:700; margin-top:5px;"></div>
+        <div class="fc-campo-topo">
+          <label for="fechar-caixa-contado" style="margin-bottom:0;">Quanto dinheiro físico você contou na gaveta? (R$)</label>
+          <button type="button" class="btn-link-suave" onclick="preencherValorEsperadoFechamento()">Usar valor esperado</button>
+        </div>
+        <input id="fechar-caixa-contado" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="Ex.: 244,80">
+        <div id="fechar-caixa-diferenca" class="fc-status neutro">
+          Aguardando contagem: digite o valor em dinheiro da gaveta para conferir.
+        </div>
       </div>
+
       <div class="form-group">
-        <label for="fechar-caixa-obs">Observacao de Fechamento (opcional)</label>
-        <input id="fechar-caixa-obs" type="text" class="form-control" placeholder="Ex: Conferencia OK">
+        <label for="fechar-caixa-obs">Observação de Fechamento (opcional)</label>
+        <input id="fechar-caixa-obs" type="text" class="form-control" placeholder="Ex.: Gaveta conferida, tudo certo">
       </div>
+
       <div class="row-2" style="margin-bottom:0;">
         <button type="button" class="btn btn-sec" onclick="fecharModal('modal-fechar-caixa')">Cancelar</button>
         <button type="button" class="btn btn-red" onclick="confirmarFecharCaixa()">Encerrar Caixa</button>
@@ -1245,17 +1567,17 @@
         <p id="remocao-item-descricao" style="font-size:0.88rem; color:var(--text-muted); line-height:1.4;"></p>
       </div>
       <div class="form-group">
-        <label for="input-justificativa-remocao">Justificativa da remocao (obrigatoria)</label>
-        <input id="input-justificativa-remocao" type="text" class="form-control" placeholder="Ex: Cliente desistiu, lancado na mesa errada...">
+        <label for="input-justificativa-remocao">Justificativa da remoção (obrigatória)</label>
+        <input id="input-justificativa-remocao" type="text" class="form-control" placeholder="Ex.: Cliente desistiu, lançado na mesa errada...">
       </div>
       <div class="row-2" style="margin-bottom:0;">
         <button type="button" class="btn btn-sec" onclick="fecharModalRemocaoItem()">Cancelar</button>
-        <button type="button" class="btn btn-red" onclick="confirmarRemocaoItemComJustificativa()">Confirmar Remocao</button>
+        <button type="button" class="btn btn-red" onclick="confirmarRemocaoItemComJustificativa()">Confirmar Remoção</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL AVISO E CONFIRMAÇÃO (SEMPRE NO TOPO) -->
+  <!-- MODAL AVISO E CONFIRMAÇÃO -->
   <div id="modal-aviso-sistema" class="modal-overlay modal-topo">
     <div id="aviso-modal-box" class="modal-box tipo-alerta">
       <div style="text-align:center;">
@@ -1316,24 +1638,24 @@
         <button type="button" class="pg-btn" onclick="selecionarFormaParcial('Cartão', this)">Cartão</button>
       </div>
       <div class="form-group">
-        <label for="parcial-cliente-nome">Quem esta pagando esta parte?</label>
-        <input id="parcial-cliente-nome" type="text" class="form-control" placeholder="Ex: Maria">
+        <label for="parcial-cliente-nome">Quem está pagando esta parte?</label>
+        <input id="parcial-cliente-nome" type="text" class="form-control" placeholder="Ex.: Maria">
       </div>
       <div class="row-2">
         <div class="form-group" style="margin-bottom:0;">
           <label for="parcial-valor-pago">Valor do Pagamento (R$)</label>
-          <input id="parcial-valor-pago" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00" oninput="onAlterarPagamentoParcial()">
+          <input id="parcial-valor-pago" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
         </div>
         <div id="grupo-parcial-recebido-mao" class="form-group" style="margin-bottom:0;">
-          <label for="parcial-recebido-mao">Recebido em Mao (R$)</label>
-          <input id="parcial-recebido-mao" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="Opcional" oninput="onAlterarPagamentoParcial()">
+          <label for="parcial-recebido-mao">Recebido em Mão (R$)</label>
+          <input id="parcial-recebido-mao" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="Opcional">
         </div>
       </div>
-      <div id="pix-qr-parcial-container" class="pix-box" style="display:none;">
+      <div id="pix-qr-parcial-container" class="pix-box">
         <div style="font-size:0.82rem; font-weight:800;">Pix Parcial · <span id="pix-parcial-valor-label">R$ 0,00</span></div>
         <img id="pix-parcial-qr-img" style="width:160px; height:160px; margin:8px auto; display:block; border-radius:8px;" alt="QR Pix">
         <div id="pix-parcial-payload-texto" class="pix-payload"></div>
-        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPixParcial()">Copiar Codigo Pix</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPixParcial()">Copiar Código Pix</button>
       </div>
       <div id="status-acerto-parcial" style="font-size:0.82rem; font-weight:700; margin-bottom:12px;"></div>
       <div class="row-2" style="margin-bottom:0;">
@@ -1379,11 +1701,11 @@
         </div>
         <div id="lista-fiados-fechamento"></div>
       </div>
-      <div id="pix-qr-container" class="pix-box" style="display:none;">
+      <div id="pix-qr-container" class="pix-box">
         <div style="font-size:0.82rem; font-weight:800;">QR Code Pix · <span id="pix-valor-label">R$ 0,00</span></div>
         <img id="pix-qr-img" style="width:160px; height:160px; margin:8px auto; display:block; border-radius:8px;" alt="QR Pix">
         <div id="pix-payload-texto" class="pix-payload"></div>
-        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPix()">Copiar Codigo Pix</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPix()">Copiar Código Pix</button>
       </div>
       <div id="status-acerto-mesa" style="font-size:0.84rem; font-weight:800; margin-bottom:12px;"></div>
       <div class="row-2" style="margin-bottom:0;">
@@ -1408,11 +1730,11 @@
         <input id="valor-abatimento-fiado" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00" oninput="onAlterarValorAbateFiado()">
         <div id="preview-restante-fiado" style="font-size:0.78rem; margin-top:5px;"></div>
       </div>
-      <div id="pix-qr-fiado-container" class="pix-box" style="display:none;">
+      <div id="pix-qr-fiado-container" class="pix-box">
         <div style="font-size:0.82rem; font-weight:800;">Pix Fiado · <span id="pix-fiado-valor-label">R$ 0,00</span></div>
         <img id="pix-fiado-qr-img" style="width:160px; height:160px; margin:8px auto; display:block; border-radius:8px;" alt="QR Pix">
         <div id="pix-fiado-payload-texto" class="pix-payload"></div>
-        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPixFiado()">Copiar Codigo Pix</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copiarPixFiado()">Copiar Código Pix</button>
       </div>
       <div class="row-2" style="margin-bottom:0;">
         <button type="button" class="btn btn-sec" onclick="fecharModal('modal-quitar-fiado')">Cancelar</button>
@@ -1426,11 +1748,11 @@
       <h3 id="titulo-modal-estoque" style="font-size:1.05rem; font-weight:900; margin-bottom:6px;">Movimentar Estoque</h3>
       <div id="info-prod-estoque" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;"></div>
       <div class="form-group">
-        <label for="est-tipo-mov">Tipo de Movimentacao</label>
+        <label for="est-tipo-mov">Tipo de Movimentação</label>
         <select id="est-tipo-mov" class="form-control">
-          <option value="ENTRADA">ENTRADA (Reposicao)</option>
-          <option value="AJUSTE">AJUSTE (Definir saldo fisico)</option>
-          <option value="PERDA">PERDA / QUEBRA (Saida)</option>
+          <option value="ENTRADA">ENTRADA (Reposição)</option>
+          <option value="AJUSTE">AJUSTE (Definir saldo físico)</option>
+          <option value="PERDA">PERDA / QUEBRA (Saída)</option>
         </select>
       </div>
       <div class="form-group">
@@ -1438,12 +1760,12 @@
         <input id="est-qtd-mov" type="number" min="0" class="form-control" placeholder="0">
       </div>
       <div class="form-group">
-        <label for="est-obs-mov">Observacao (opcional)</label>
-        <input id="est-obs-mov" type="text" class="form-control" placeholder="Ex: Compra fornecedor">
+        <label for="est-obs-mov">Observação (opcional)</label>
+        <input id="est-obs-mov" type="text" class="form-control" placeholder="Ex.: Compra fornecedor">
       </div>
       <div class="row-2" style="margin-bottom:0;">
         <button type="button" class="btn btn-sec" onclick="fecharModal('modal-mov-estoque')">Cancelar</button>
-        <button type="button" class="btn btn-green" onclick="confirmarMovimentacaoEstoque()">Salvar Movimentacao</button>
+        <button type="button" class="btn btn-green" onclick="confirmarMovimentacaoEstoque()">Salvar Movimentação</button>
       </div>
     </div>
   </div>
@@ -1453,7 +1775,7 @@
       <h3 style="font-size:1.05rem; font-weight:900; margin-bottom:10px;">Editar Produto</h3>
       <input id="edit-prod-id" type="hidden">
       <div class="form-group">
-        <label for="edit-prod-nome">Nome / Descricao do Produto</label>
+        <label for="edit-prod-nome">Nome / Descrição do Produto</label>
         <input id="edit-prod-nome" type="text" class="form-control">
       </div>
       <div class="form-group">
@@ -1462,17 +1784,17 @@
       </div>
       <div class="row-2">
         <div class="form-group" style="margin-bottom:0;">
-          <label for="edit-prod-preco">Preco de Venda (R$)</label>
+          <label for="edit-prod-preco">Preço de Venda (R$)</label>
           <input id="edit-prod-preco" type="text" inputmode="numeric" class="form-control campo-moeda" placeholder="0,00">
         </div>
         <div class="form-group" style="margin-bottom:0;">
-          <label for="edit-prod-minimo">Estoque Minimo</label>
+          <label for="edit-prod-minimo">Estoque Mínimo</label>
           <input id="edit-prod-minimo" type="number" min="0" class="form-control">
         </div>
       </div>
       <div class="row-2" style="margin-top:12px; margin-bottom:0;">
         <button type="button" class="btn btn-sec" onclick="fecharModal('modal-editar-produto')">Cancelar</button>
-        <button type="button" class="btn btn-green" onclick="confirmarEdicaoProduto()">Salvar Alteracoes</button>
+        <button type="button" class="btn btn-green" onclick="confirmarEdicaoProduto()">Salvar Alterações</button>
       </div>
     </div>
   </div>
@@ -1485,20 +1807,20 @@
         <button type="button" class="btn btn-sec" onclick="enviarReciboCliente()">WhatsApp</button>
         <button type="button" class="btn btn-gold" onclick="gerarReciboPdf()">Imprimir / PDF</button>
       </div>
-      <button type="button" class="btn btn-green" onclick="concluirERetornarMesas()">Concluir e Voltar as Mesas</button>
+      <button type="button" class="btn btn-green" onclick="concluirERetornarMesas()">Concluir e Voltar às Mesas</button>
     </div>
   </div>
-
   <script>
     var CODIGO_CLIENTE_DEMO = (function() {
-      var raw = <?!= JSON.stringify(typeof codigoClienteUrl !== 'undefined' ? String(codigoClienteUrl || '') : '') ?>;
-      if (raw) return String(raw).trim();
       try {
         var params = new URLSearchParams(window.location.search || '');
-        return (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
-      } catch (e) {
-        return '';
+        var q = (params.get('cliente') || params.get('codigo') || params.get('token') || '').trim();
+        if (q) return q;
+      } catch (e) {}
+      if (typeof window.__CODIGO_CLIENTE_DEMO__ === 'string') {
+        return window.__CODIGO_CLIENTE_DEMO__.trim();
       }
+      return '';
     })();
 
     var TOTAL_MESAS_DEMO = 20;
@@ -1516,6 +1838,7 @@
 
     var sessaoAtual = null;
     var caixaStatusAtual = null;
+    var tipoMovCaixaAtual = 'SANGRIA';
     var perfilSelecionadoLogin = 'TODOS';
     var produtos = [];
     var mesas = {};
@@ -1523,6 +1846,8 @@
     var mesaAtual = '01';
     var atendentesPorMesa = {};
     var logoDataUrlAtual = URL_LOGO_APSTORE;
+
+    var itensVendaExpress = [];
 
     var formaPagamentoQuitacao = 'Dinheiro';
     var fiadoSelecionadoId = null;
@@ -1593,6 +1918,15 @@
       texto = texto.replace(/[^0-9.-]/g, '');
       var num = parseFloat(texto);
       return isNaN(num) ? 0 : Number(num.toFixed(2));
+    }
+
+    function formatarValorInicialMoeda_(valorInicial) {
+      if (valorInicial === undefined || valorInicial === null || String(valorInicial).trim() === '') {
+        return '';
+      }
+      var num = parsePrecoBR_(valorInicial);
+      if (num <= 0) return '';
+      return num.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
     function obterTextoCredito() {
@@ -1700,7 +2034,7 @@
       box.classList.add('tipo-' + tipo);
 
       iconeEl.textContent = cfg.icone || (tipo === 'erro' ? '⛔' : (tipo === 'sucesso' ? '✅' : '⚠️'));
-      tituloEl.textContent = cfg.titulo || (tipo === 'erro' ? 'Atencao' : (tipo === 'sucesso' ? 'Tudo Certo!' : 'Aviso'));
+      tituloEl.textContent = cfg.titulo || (tipo === 'erro' ? 'Atenção' : (tipo === 'sucesso' ? 'Tudo Certo!' : 'Aviso'));
       msgEl.textContent = cfg.mensagem || '';
 
       if (cfg.destaque) {
@@ -1742,7 +2076,7 @@
       box.classList.add('tipo-' + tipo);
 
       iconeEl.textContent = cfg.icone || '🗑️';
-      tituloEl.textContent = cfg.titulo || 'Confirmar Acao';
+      tituloEl.textContent = cfg.titulo || 'Confirmar Ação';
       msgEl.textContent = cfg.mensagem || '';
       destEl.style.display = 'none';
 
@@ -1771,6 +2105,8 @@
     function atualizarBadgeCaixaUI() {
       var badge = document.getElementById('badge-status-caixa');
       var btnAbrir = document.getElementById('btn-abrir-caixa-tela');
+      var btnSangria = document.getElementById('btn-sangria-caixa-tela');
+      var btnSuprimento = document.getElementById('btn-suprimento-caixa-tela');
       var btnFechar = document.getElementById('btn-fechar-caixa-tela');
 
       if (!sessaoAtual) {
@@ -1788,6 +2124,8 @@
         badge.textContent = aberto ? 'Caixa Aberto' : 'Caixa Fechado';
       }
       if (btnAbrir) btnAbrir.style.display = aberto ? 'none' : 'inline-block';
+      if (btnSangria) btnSangria.style.display = (exige && aberto) ? 'inline-block' : 'none';
+      if (btnSuprimento) btnSuprimento.style.display = (exige && aberto) ? 'inline-block' : 'none';
       if (btnFechar) btnFechar.style.display = aberto ? 'inline-block' : 'none';
     }
 
@@ -1809,7 +2147,7 @@
         tipo: 'alerta',
         icone: '🔒',
         titulo: 'Caixa fechado',
-        mensagem: 'E necessario abrir o caixa antes de receber pagamentos, fechar mesas ou abater fiados.',
+        mensagem: 'É necessário abrir o caixa antes de receber pagamentos, fechar mesas, abater fiados ou concluir Venda Express.',
         textoBotao: 'Abrir Caixa Agora',
         onClose: function() {
           abrirModalAbrirCaixa();
@@ -1871,6 +2209,102 @@
         .abrirCaixa(fundo, obs, op, perfil, CODIGO_CLIENTE_DEMO);
     }
 
+    function abrirModalMovCaixa(tipo) {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!exigirCaixaAbertoOuAbrirModal_()) return;
+
+      tipoMovCaixaAtual = (String(tipo || '').toUpperCase() === 'SUPRIMENTO') ? 'SUPRIMENTO' : 'SANGRIA';
+      var rt = (caixaStatusAtual && caixaStatusAtual.resumoTurno) ? caixaStatusAtual.resumoTurno : {};
+      var saldoEsperado = Number(rt.saldoEsperadoDinheiro || 0);
+
+      var box = document.getElementById('mov-caixa-modal-box');
+      var iconeEl = document.getElementById('mov-caixa-icone');
+      var tituloEl = document.getElementById('mov-caixa-titulo');
+      var saldoEl = document.getElementById('mov-caixa-saldo-info');
+      var motivoEl = document.getElementById('mov-caixa-motivo');
+      var btnEl = document.getElementById('btn-confirmar-mov-caixa');
+
+      box.classList.remove('tipo-alerta', 'tipo-sucesso', 'tipo-erro');
+      if (tipoMovCaixaAtual === 'SANGRIA') {
+        box.classList.add('tipo-alerta');
+        iconeEl.textContent = '💸';
+        tituloEl.textContent = 'Registrar Sangria';
+        motivoEl.placeholder = 'Ex.: Cofre, depósito, pagamento rápido';
+        btnEl.className = 'btn btn-gold';
+      } else {
+        box.classList.add('tipo-sucesso');
+        iconeEl.textContent = '💵';
+        tituloEl.textContent = 'Registrar Suprimento';
+        motivoEl.placeholder = 'Ex.: Reforço de troco, notas pequenas';
+        btnEl.className = 'btn btn-green';
+      }
+
+      saldoEl.textContent = 'Saldo esperado em dinheiro na sessão: ' + formatarMoeda(saldoEsperado);
+      document.getElementById('mov-caixa-valor').value = '';
+      motivoEl.value = '';
+      abrirModal('modal-mov-caixa');
+    }
+
+    function confirmarMovCaixa() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var valor = parsePrecoBR_(document.getElementById('mov-caixa-valor').value || 0);
+      var motivo = String(document.getElementById('mov-caixa-motivo').value || '').trim();
+
+      if (valor <= 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '💵',
+          titulo: 'Valor obrigatório',
+          mensagem: 'Informe um valor maior que zero.'
+        });
+        return;
+      }
+      if (!motivo) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '✍️',
+          titulo: 'Motivo obrigatório',
+          mensagem: 'Informe o motivo da movimentação de caixa.'
+        });
+        return;
+      }
+
+      var op = sessaoAtual ? sessaoAtual.usuario : 'CAIXA';
+      var perfil = sessaoAtual ? sessaoAtual.perfil : 'CAIXA';
+      var rotuloTipo = tipoMovCaixaAtual === 'SANGRIA' ? 'sangria' : 'suprimento';
+
+      mostrarLoading('Registrando ' + rotuloTipo + '...');
+      google.script.run
+        .withSuccessHandler(function(status) {
+          esconderLoading();
+          caixaStatusAtual = status || caixaStatusAtual;
+          atualizarBadgeCaixaUI();
+          fecharModal('modal-mov-caixa');
+          if (document.getElementById('screen-caixa').classList.contains('active')) {
+            carregarCaixa();
+          }
+          var rt = (status && status.resumoTurno) ? status.resumoTurno : {};
+          mostrarAvisoModal({
+            tipo: 'sucesso',
+            icone: tipoMovCaixaAtual === 'SANGRIA' ? '💸' : '💵',
+            titulo: tipoMovCaixaAtual === 'SANGRIA' ? 'Sangria registrada' : 'Suprimento registrado',
+            mensagem: 'Valor: ' + formatarMoeda(valor) +
+                      '\nMotivo: ' + motivo +
+                      '\nNovo saldo esperado em dinheiro: ' + formatarMoeda(rt.saldoEsperadoDinheiro || 0)
+          });
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro na movimentação',
+            mensagem: err.message || 'Falha ao registrar movimentação de caixa.'
+          });
+        })
+        .registrarMovimentoCaixa(tipoMovCaixaAtual, valor, motivo, op, perfil, CODIGO_CLIENTE_DEMO);
+    }
+
     function abrirModalFecharCaixa() {
       if (bloquearAcaoSeTesteEncerrado()) return;
       var op = sessaoAtual ? sessaoAtual.usuario : 'CAIXA';
@@ -1887,23 +2321,29 @@
               tipo: 'alerta',
               icone: '🔒',
               titulo: 'Nenhum caixa aberto',
-              mensagem: 'Nao ha sessao de caixa aberta para encerrar.'
+              mensagem: 'Não há sessão de caixa aberta para encerrar.'
             });
             return;
           }
           var s = status.sessao;
           var rt = status.resumoTurno || {};
-          var linhas = [
-            'Sessao: ' + s.idSessao + ' (' + s.data + ' ' + s.horaAbertura + ')',
-            'Operador: ' + s.operadorAbertura,
-            'Fundo inicial: ' + formatarMoeda(s.fundoInicial || 0),
-            'Vendas Dinheiro: ' + formatarMoeda(rt.dinheiro || 0),
-            'Vendas Pix: ' + formatarMoeda(rt.pix || 0),
-            'Vendas Cartão: ' + formatarMoeda(rt.cartao || 0),
-            'Saldo esperado em dinheiro: ' + formatarMoeda(rt.saldoEsperadoDinheiro || 0)
-          ];
-          document.getElementById('fechar-caixa-resumo').textContent = linhas.join('\n');
-          document.getElementById('fechar-caixa-contado').value = '';
+
+          document.getElementById('fechar-caixa-subtitulo').textContent =
+            'Sessão ' + s.idSessao + ' · ' + s.data + ' ' + s.horaAbertura + ' · Operador ' + s.operadorAbertura;
+          document.getElementById('fc-esperado-dinheiro').textContent =
+            formatarMoeda(rt.saldoEsperadoDinheiro || 0);
+          document.getElementById('fc-formula-dinheiro').textContent =
+            'Fundo ' + formatarMoeda(s.fundoInicial || 0) +
+            ' + Dinheiro ' + formatarMoeda(rt.dinheiro || 0) +
+            ' + Supr. ' + formatarMoeda(rt.suprimentos || 0) +
+            ' − Sang. ' + formatarMoeda(rt.sangrias || 0);
+          document.getElementById('fc-outros-meios').textContent =
+            'Pix ' + formatarMoeda(rt.pix || 0) + ' · Cartão ' + formatarMoeda(rt.cartao || 0);
+
+          var inpContado = document.getElementById('fechar-caixa-contado');
+          if (!inpContado.dataset.editadoManual) {
+            inpContado.value = '';
+          }
           document.getElementById('fechar-caixa-obs').value = '';
           atualizarDiferencaFecharCaixa();
           abrirModal('modal-fechar-caixa');
@@ -1920,29 +2360,53 @@
         .obterStatusCaixa(op, perfil, CODIGO_CLIENTE_DEMO);
     }
 
-    function atualizarDiferencaFecharCaixa() {
-      var elDif = document.getElementById('fechar-caixa-diferenca');
-      if (!elDif) return;
+    function preencherValorEsperadoFechamento() {
       var esperado = (caixaStatusAtual && caixaStatusAtual.resumoTurno)
         ? parsePrecoBR_(caixaStatusAtual.resumoTurno.saldoEsperadoDinheiro || 0)
         : 0;
-      var contado = parsePrecoBR_(document.getElementById('fechar-caixa-contado').value || 0);
+      var inpContado = document.getElementById('fechar-caixa-contado');
+      if (!inpContado) return;
+      inpContado.value = formatarValorInicialMoeda_(esperado) || '0,00';
+      inpContado.dataset.editadoManual = '1';
+      atualizarDiferencaFecharCaixa();
+    }
+
+    function atualizarDiferencaFecharCaixa() {
+      var elDif = document.getElementById('fechar-caixa-diferenca');
+      var inpContado = document.getElementById('fechar-caixa-contado');
+      if (!elDif || !inpContado) return;
+
+      var esperado = (caixaStatusAtual && caixaStatusAtual.resumoTurno)
+        ? parsePrecoBR_(caixaStatusAtual.resumoTurno.saldoEsperadoDinheiro || 0)
+        : 0;
+      var raw = String(inpContado.value || '').trim();
+      var contado = parsePrecoBR_(raw);
+
+      elDif.classList.remove('neutro', 'ok', 'falta', 'sobra');
+
+      if (!raw && !inpContado.dataset.editadoManual) {
+        elDif.classList.add('neutro');
+        elDif.textContent = 'Aguardando contagem: digite o valor em dinheiro da gaveta para conferir.';
+        return;
+      }
+
       var dif = Number((contado - esperado).toFixed(2));
       if (Math.abs(dif) < 0.009) {
-        elDif.style.color = 'var(--green)';
-        elDif.textContent = 'Conferido · Sem diferenca';
+        elDif.classList.add('ok');
+        elDif.textContent = 'Caixa conferido: valor contado bate exatamente com o esperado (' + formatarMoeda(esperado) + ').';
       } else if (dif > 0) {
-        elDif.style.color = 'var(--gold)';
-        elDif.textContent = 'Sobra de caixa: +' + formatarMoeda(dif);
+        elDif.classList.add('sobra');
+        elDif.textContent = 'Sobra de ' + formatarMoeda(dif) + ' na gaveta (esperado ' + formatarMoeda(esperado) + ').';
       } else {
-        elDif.style.color = 'var(--red)';
-        elDif.textContent = 'Falta de caixa: ' + formatarMoeda(dif);
+        elDif.classList.add('falta');
+        elDif.textContent = 'Falta de ' + formatarMoeda(Math.abs(dif)) + ' na gaveta (esperado ' + formatarMoeda(esperado) + ').';
       }
     }
 
     function confirmarFecharCaixa() {
       if (bloquearAcaoSeTesteEncerrado()) return;
-      var contado = parsePrecoBR_(document.getElementById('fechar-caixa-contado').value || 0);
+      var inpContado = document.getElementById('fechar-caixa-contado');
+      var contado = parsePrecoBR_(inpContado.value || 0);
       var obs = String(document.getElementById('fechar-caixa-obs').value || '').trim();
       var op = sessaoAtual ? sessaoAtual.usuario : 'CAIXA';
       var perfil = sessaoAtual ? sessaoAtual.perfil : 'CAIXA';
@@ -1951,6 +2415,8 @@
       google.script.run
         .withSuccessHandler(function(status) {
           esconderLoading();
+          delete inpContado.dataset.editadoManual;
+          inpContado.value = '';
           caixaStatusAtual = status || caixaStatusAtual;
           atualizarBadgeCaixaUI();
           fecharModal('modal-fechar-caixa');
@@ -1962,10 +2428,12 @@
             tipo: 'sucesso',
             icone: '🔒',
             titulo: 'Caixa encerrado',
-            mensagem: 'Sessao: ' + (fr.idSessao || '-') +
+            mensagem: 'Sessão: ' + (fr.idSessao || '-') +
+                      '\nSangrias: -' + formatarMoeda(fr.sangrias || 0) +
+                      '\nSuprimentos: +' + formatarMoeda(fr.suprimentos || 0) +
                       '\nSaldo esperado: ' + formatarMoeda(fr.saldoEsperadoDinheiro || 0) +
                       '\nContado: ' + formatarMoeda(fr.valorContadoFechamento !== undefined ? fr.valorContadoFechamento : contado) +
-                      '\nDiferenca: ' + formatarMoeda(fr.diferenca || 0)
+                      '\nDiferença: ' + formatarMoeda(fr.diferenca || 0)
           });
         })
         .withFailureHandler(function(err) {
@@ -1978,6 +2446,318 @@
           });
         })
         .fecharCaixa(contado, obs, op, perfil, CODIGO_CLIENTE_DEMO);
+    }
+
+    /* ================= VENDA EXPRESS ================= */
+    function abrirModalVendaExpress() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!sessaoAtual) return;
+      if (sessaoAtual.perfil !== 'ADM' && sessaoAtual.perfil !== 'CAIXA') {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '🔒',
+          titulo: 'Acesso restrito',
+          mensagem: 'A Venda Express é permitida para perfis CAIXA e ADM.'
+        });
+        return;
+      }
+      if (!exigirCaixaAbertoOuAbrirModal_()) return;
+
+      preencherSelectProdutosExpress();
+      document.getElementById('express-qtd').value = 1;
+      renderizarItensVendaExpress();
+      atualizarCalculoVendaExpress();
+      abrirModal('modal-venda-express');
+    }
+
+    function preencherSelectProdutosExpress() {
+      var sel = document.getElementById('express-select-produto');
+      if (!sel) return;
+      sel.innerHTML = '';
+      if (!produtos || produtos.length === 0) {
+        var optVazio = document.createElement('option');
+        optVazio.value = '';
+        optVazio.textContent = 'Nenhum produto cadastrado';
+        sel.appendChild(optVazio);
+        return;
+      }
+
+      produtos.forEach(function(p) {
+        var disp = Number(p.estoqueDisponivel !== undefined ? p.estoqueDisponivel : (p.estoque || 0));
+        var opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.nome + ' - ' + formatarMoeda(p.preco) + ' (Disp: ' + disp + ')';
+        if (disp <= 0) {
+          opt.disabled = true;
+          opt.textContent += ' [SEM ESTOQUE]';
+        }
+        sel.appendChild(opt);
+      });
+    }
+
+    function adicionarItemVendaExpress() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      var prodId = document.getElementById('express-select-produto').value;
+      var qtd = parseInt(document.getElementById('express-qtd').value, 10) || 1;
+      var prod = produtos.find(function(p) { return String(p.id) === String(prodId); });
+
+      if (!prod) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🛒',
+          titulo: 'Selecione um produto',
+          mensagem: 'Escolha um produto válido para a Venda Express.'
+        });
+        return;
+      }
+
+      var disp = Number(prod.estoqueDisponivel !== undefined ? prod.estoqueDisponivel : (prod.estoque || 0));
+      var existente = itensVendaExpress.find(function(it) { return String(it.id) === String(prod.id); });
+      var qtdTotal = (existente ? existente.qtd : 0) + qtd;
+
+      if (disp <= 0 || qtdTotal > disp) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '📦',
+          titulo: 'Estoque insuficiente',
+          mensagem: 'Disponível para "' + prod.nome + '": ' + disp + ' unidade(s).'
+        });
+        return;
+      }
+
+      if (existente) {
+        existente.qtd = qtdTotal;
+      } else {
+        itensVendaExpress.push({
+          id: prod.id,
+          nome: prod.nome,
+          preco: Number(prod.preco || 0),
+          qtd: qtd
+        });
+      }
+
+      document.getElementById('express-qtd').value = 1;
+      renderizarItensVendaExpress();
+      atualizarCalculoVendaExpress();
+    }
+
+    function alterarQtdVendaExpress(prodId, delta) {
+      var idx = itensVendaExpress.findIndex(function(it) { return String(it.id) === String(prodId); });
+      if (idx === -1) return;
+      var it = itensVendaExpress[idx];
+      var novaQtd = it.qtd + delta;
+      if (novaQtd <= 0) {
+        itensVendaExpress.splice(idx, 1);
+      } else {
+        var prod = produtos.find(function(p) { return String(p.id) === String(prodId); });
+        var disp = prod ? Number(prod.estoqueDisponivel !== undefined ? prod.estoqueDisponivel : (prod.estoque || 0)) : novaQtd;
+        if (novaQtd > disp) {
+          mostrarAvisoModal({
+            tipo: 'alerta',
+            icone: '📦',
+            titulo: 'Limite de estoque',
+            mensagem: 'Disponível para "' + it.nome + '": ' + disp + ' unidade(s).'
+          });
+          return;
+        }
+        it.qtd = novaQtd;
+      }
+      renderizarItensVendaExpress();
+      atualizarCalculoVendaExpress();
+    }
+
+    function removerItemVendaExpress(prodId) {
+      itensVendaExpress = itensVendaExpress.filter(function(it) { return String(it.id) !== String(prodId); });
+      renderizarItensVendaExpress();
+      atualizarCalculoVendaExpress();
+    }
+
+    function limparVendaExpress() {
+      itensVendaExpress = [];
+      document.getElementById('express-cliente').value = '';
+      document.getElementById('express-obs').value = '';
+      document.getElementById('express-pix').value = '';
+      document.getElementById('express-dinheiro').value = '';
+      document.getElementById('express-cartao').value = '';
+      document.getElementById('express-qtd').value = 1;
+      renderizarItensVendaExpress();
+      atualizarCalculoVendaExpress();
+    }
+
+    function obterTotalVendaExpress_() {
+      return Number(itensVendaExpress.reduce(function(acc, it) {
+        return acc + (Number(it.qtd || 0) * Number(it.preco || 0));
+      }, 0).toFixed(2));
+    }
+
+    function renderizarItensVendaExpress() {
+      var box = document.getElementById('express-lista-itens');
+      if (!box) return;
+      if (itensVendaExpress.length === 0) {
+        box.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:10px 0;">Nenhum item adicionado.</div>';
+        return;
+      }
+      box.innerHTML = itensVendaExpress.map(function(it) {
+        var sub = Number((it.qtd * it.preco).toFixed(2));
+        return '<div class="express-item-row">' +
+          '<div style="min-width:0;">' +
+            '<div style="font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escaparHtml(it.nome) + '</div>' +
+            '<div style="font-size:0.74rem; color:var(--text-muted);">' + formatarMoeda(it.preco) + ' un · Sub: <strong style="color:var(--gold);">' + formatarMoeda(sub) + '</strong></div>' +
+          '</div>' +
+          '<div class="express-qtd-ctrl">' +
+            '<button type="button" class="express-qtd-btn" onclick="alterarQtdVendaExpress(\'' + escaparHtml(it.id) + '\', -1)">-</button>' +
+            '<span style="font-weight:800; min-width:20px; text-align:center;">' + it.qtd + '</span>' +
+            '<button type="button" class="express-qtd-btn" onclick="alterarQtdVendaExpress(\'' + escaparHtml(it.id) + '\', 1)">+</button>' +
+          '</div>' +
+          '<button type="button" class="btn-rem" onclick="removerItemVendaExpress(\'' + escaparHtml(it.id) + '\')">X</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function atualizarCalculoVendaExpress() {
+      var total = obterTotalVendaExpress_();
+      var elTotal = document.getElementById('express-total-valor');
+      var elStatus = document.getElementById('express-status-pagamento');
+      if (elTotal) elTotal.textContent = formatarMoeda(total);
+
+      var pix = parsePrecoBR_(document.getElementById('express-pix').value);
+      var dinheiro = parsePrecoBR_(document.getElementById('express-dinheiro').value);
+      var cartao = parsePrecoBR_(document.getElementById('express-cartao').value);
+
+      if (!elStatus) return;
+      if (total <= 0) {
+        elStatus.style.color = 'var(--text-muted)';
+        elStatus.textContent = 'Adicione itens e informe o pagamento.';
+        return;
+      }
+
+      var pagosSemDin = Number((pix + cartao).toFixed(2));
+      if (pagosSemDin > total + 0.009) {
+        elStatus.style.color = 'var(--red)';
+        elStatus.textContent = 'Pix + Cartão excede o total (' + formatarMoeda(total) + ').';
+        return;
+      }
+
+      var dinNec = Math.max(0, Number((total - pagosSemDin).toFixed(2)));
+      if (dinheiro + 0.009 < dinNec) {
+        elStatus.style.color = 'var(--red)';
+        elStatus.textContent = 'Falta cobrir: ' + formatarMoeda(dinNec - dinheiro);
+      } else if (dinheiro > dinNec + 0.009) {
+        elStatus.style.color = 'var(--green)';
+        elStatus.textContent = 'Conferido · Troco: ' + formatarMoeda(dinheiro - dinNec);
+      } else {
+        elStatus.style.color = 'var(--green)';
+        elStatus.textContent = 'Valor conferido · Sem troco';
+      }
+    }
+
+    function confirmarVendaExpress() {
+      if (bloquearAcaoSeTesteEncerrado()) return;
+      if (!exigirCaixaAbertoOuAbrirModal_()) return;
+
+      var total = obterTotalVendaExpress_();
+      if (itensVendaExpress.length === 0 || total <= 0) {
+        mostrarAvisoModal({
+          tipo: 'alerta',
+          icone: '🛒',
+          titulo: 'Sem itens',
+          mensagem: 'Adicione ao menos um produto para concluir a Venda Express.'
+        });
+        return;
+      }
+
+      var pix = parsePrecoBR_(document.getElementById('express-pix').value);
+      var dinheiro = parsePrecoBR_(document.getElementById('express-dinheiro').value);
+      var cartao = parsePrecoBR_(document.getElementById('express-cartao').value);
+      var cliente = String(document.getElementById('express-cliente').value || '').trim() || 'Balcão / Viagem';
+      var observacao = String(document.getElementById('express-obs').value || '').trim();
+
+      var pagosSemDin = Number((pix + cartao).toFixed(2));
+      if (pagosSemDin > total + 0.009) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '⚠️',
+          titulo: 'Valor excedido',
+          mensagem: 'A soma de Pix e Cartão não pode ultrapassar o total da venda.'
+        });
+        return;
+      }
+
+      var dinNec = Math.max(0, Number((total - pagosSemDin).toFixed(2)));
+      if (dinheiro + 0.009 < dinNec) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '💰',
+          titulo: 'Valor insuficiente',
+          mensagem: 'Ainda faltam ' + formatarMoeda(dinNec - dinheiro) + ' para concluir a Venda Express.'
+        });
+        return;
+      }
+
+      var payload = {
+        itens: itensVendaExpress.map(function(it) {
+          return { id: it.id, nome: it.nome, preco: it.preco, qtd: it.qtd };
+        }),
+        pix: pix,
+        dinheiro: dinheiro,
+        cartao: cartao,
+        cliente: cliente,
+        observacao: observacao,
+        usuarioOperador: sessaoAtual ? sessaoAtual.usuario : 'CAIXA',
+        perfilOperador: sessaoAtual ? sessaoAtual.perfil : 'CAIXA',
+        codigoLink: CODIGO_CLIENTE_DEMO
+      };
+
+      mostrarLoading('Registrando Venda Express...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          esconderLoading();
+          if (res && res.produtos) produtos = res.produtos;
+          if (res && res.caixaStatus) {
+            caixaStatusAtual = res.caixaStatus;
+            atualizarBadgeCaixaUI();
+          }
+          preencherSelectProdutos();
+          if (document.getElementById('screen-estoque').classList.contains('active')) {
+            renderizarEstoque();
+          }
+          fecharModal('modal-venda-express');
+          limparVendaExpress();
+
+          var r = (res && res.resumo) ? res.resumo : null;
+          if (r) {
+            exibirResumoVenda({
+              mesa: 'EXPRESS',
+              data: r.data,
+              hora: r.hora,
+              clienteMesa: r.cliente + (r.observacao ? ' (' + r.observacao + ')' : ''),
+              itens: r.itens,
+              total: r.total,
+              pix: r.pix,
+              dinheiro: r.dinheiro,
+              troco: r.troco,
+              cartao: r.cartao,
+              fiados: []
+            });
+          } else {
+            mostrarAvisoModal({
+              tipo: 'sucesso',
+              icone: '⚡',
+              titulo: 'Venda Express concluída',
+              mensagem: 'Venda registrada no caixa e estoque atualizado.'
+            });
+          }
+        })
+        .withFailureHandler(function(err) {
+          esconderLoading();
+          mostrarAvisoModal({
+            tipo: 'erro',
+            icone: '⚠️',
+            titulo: 'Erro na Venda Express',
+            mensagem: err.message || 'Falha ao registrar Venda Express.'
+          });
+        })
+        .registrarVendaExpress(payload, CODIGO_CLIENTE_DEMO);
     }
 
     function aplicarEstadoTesteCliente(testeInfo) {
@@ -2093,8 +2873,8 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '🔐',
-          titulo: 'Dados obrigatorios',
-          mensagem: 'Informe o usuario e a senha para acessar o PDV.'
+          titulo: 'Dados obrigatórios',
+          mensagem: 'Informe o usuário e a senha para acessar o PDV.'
         });
         return;
       }
@@ -2108,7 +2888,7 @@
               tipo: 'erro',
               icone: '⛔',
               titulo: 'Acesso negado',
-              mensagem: (res && res.mensagem) ? res.mensagem : 'Usuario ou senha invalidos.'
+              mensagem: (res && res.mensagem) ? res.mensagem : 'Usuário ou senha inválidos.'
             });
             return;
           }
@@ -2149,6 +2929,7 @@
       caixaStatusAtual = null;
       statusTesteAtual = null;
       avisoTesteJaExibidoNaSessao = false;
+      itensVendaExpress = [];
       var modalBloqueio = document.getElementById('modal-bloqueio-teste');
       if (modalBloqueio) modalBloqueio.classList.remove('active');
       var containerEl = document.querySelector('.container');
@@ -2157,7 +2938,7 @@
       document.getElementById('badge-status-caixa').style.display = 'none';
       document.getElementById('btn-voltar-menu').style.display = 'none';
       document.getElementById('btn-sair-sessao').style.display = 'none';
-      document.getElementById('header-subtitulo').textContent = 'Ambiente demonstrativo de mesas, caixa e gestao';
+      document.getElementById('header-subtitulo').textContent = 'Ambiente demonstrativo de mesas, caixa e gestão';
       mostrarTela('login');
     }
 
@@ -2170,12 +2951,15 @@
       document.getElementById('btn-sair-sessao').style.display = 'inline-block';
       document.getElementById('header-subtitulo').textContent = 'Operador: ' + sessaoAtual.usuario + ' (' + sessaoAtual.rotuloPerfil + ')';
 
+      var podeExpress = (p === 'ADM' || p === 'CAIXA');
       var podeFiado = (p === 'ADM' || p === 'CAIXA');
       var podeCaixa = (p === 'ADM' || p === 'CAIXA');
       var podeRelatorio = (p === 'ADM' || p === 'CAIXA');
       var podeProdutos = (p === 'ADM' || p === 'CAIXA');
       var podeUsuarios = (p === 'ADM');
 
+      document.getElementById('card-menu-express').style.display = podeExpress ? '' : 'none';
+      document.getElementById('btn-mesas-express').style.display = podeExpress ? '' : 'none';
       document.getElementById('card-menu-fiado').style.display = podeFiado ? '' : 'none';
       document.getElementById('card-menu-caixa').style.display = podeCaixa ? '' : 'none';
       document.getElementById('card-menu-relatorio').style.display = podeRelatorio ? '' : 'none';
@@ -2229,7 +3013,7 @@
           tipo: 'erro',
           icone: '🔒',
           titulo: 'Acesso restrito',
-          mensagem: 'Seu perfil (' + sessaoAtual.perfil + ') nao tem permissao para acessar esta tela.'
+          mensagem: 'Seu perfil (' + sessaoAtual.perfil + ') não tem permissão para acessar esta tela.'
         });
         return;
       }
@@ -2302,6 +3086,7 @@
           mesas = (data && data.mesas) ? data.mesas : {};
           sincronizarAtendentesComMesas();
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           renderizarMesas();
           if (document.getElementById('screen-comanda').classList.contains('active')) {
             renderizarComanda();
@@ -2460,7 +3245,7 @@
       lista.innerHTML = '';
 
       if (!m.itens || m.itens.length === 0) {
-        lista.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; padding:8px 0;">Nenhum item lancado nesta mesa.</div>';
+        lista.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; padding:8px 0;">Nenhum item lançado nesta mesa.</div>';
       } else {
         m.itens.forEach(function(it) {
           var sub = Number(it.subtotal !== undefined ? it.subtotal : (Number(it.qtd || 0) * Number(it.preco || 0)));
@@ -2472,7 +3257,7 @@
               '<div class="item-detalhe">' + it.qtd + 'x ' + formatarMoeda(it.preco) + '</div>' +
             '</div>' +
             '<span class="item-sub">' + formatarMoeda(sub) + '</span>' +
-            '<button type="button" class="btn-rem" onclick="removerItemDaMesa(\'' + escaparHtml(it.id) + '\')">X</button>';
+            '<button type="button" class="btn-rem" title="Remover item" onclick="removerItemDaMesa(\'' + escaparHtml(it.id) + '\')">X</button>';
           lista.appendChild(div);
         });
       }
@@ -2486,7 +3271,7 @@
         boxParciais.style.display = 'block';
         boxParciais.innerHTML =
           '<div class="resumo-parciais-linha"><span>Consumo total da mesa:</span><strong>' + formatarMoeda(tot.bruto) + '</strong></div>' +
-          '<div class="resumo-parciais-linha" style="color:var(--green);"><span>Ja pago em parcial (no caixa):</span><strong>- ' + formatarMoeda(tot.pagoParcial) + '</strong></div>' +
+          '<div class="resumo-parciais-linha" style="color:var(--green);"><span>Já pago parcial (no caixa):</span><strong>- ' + formatarMoeda(tot.pagoParcial) + '</strong></div>' +
           '<div class="resumo-parciais-lista">' + linhasHtml + '</div>';
         document.getElementById('label-total-comanda').textContent = 'SALDO RESTANTE A PAGAR';
       } else {
@@ -2516,7 +3301,7 @@
             tipo: 'sucesso',
             icone: '👤',
             titulo: 'Cliente salvo',
-            mensagem: nomeCliente ? ('Cliente "' + nomeCliente + '" vinculado a Mesa ' + mesaAtual + '.') : ('Nome do cliente removido da Mesa ' + mesaAtual + '.')
+            mensagem: nomeCliente ? ('Cliente "' + nomeCliente + '" vinculado à Mesa ' + mesaAtual + '.') : ('Nome do cliente removido da Mesa ' + mesaAtual + '.')
           });
         })
         .withFailureHandler(function(err) {
@@ -2544,7 +3329,7 @@
           tipo: 'alerta',
           icone: '🛒',
           titulo: 'Selecione um produto',
-          mensagem: 'Escolha um produto valido antes de adicionar.'
+          mensagem: 'Escolha um produto válido antes de adicionar.'
         });
         return;
       }
@@ -2555,7 +3340,7 @@
           tipo: 'erro',
           icone: '📦',
           titulo: 'Estoque esgotado',
-          mensagem: 'O produto "' + prod.nome + '" nao possui unidades disponiveis no estoque.'
+          mensagem: 'O produto "' + prod.nome + '" não possui unidades disponíveis no estoque.'
         });
         return;
       }
@@ -2565,7 +3350,7 @@
           tipo: 'alerta',
           icone: '📦',
           titulo: 'Quantidade acima do estoque',
-          mensagem: 'Disponivel para "' + prod.nome + '": ' + disp + ' unidade(s).'
+          mensagem: 'Disponível para "' + prod.nome + '": ' + disp + ' unidade(s).'
         });
         return;
       }
@@ -2581,6 +3366,7 @@
           if (res && res.mesas) mesas = res.mesas;
           if (res && res.produtos) produtos = res.produtos;
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           document.getElementById('input-qtd').value = 1;
           renderizarComanda();
           renderizarMesas();
@@ -2590,7 +3376,7 @@
           mostrarAvisoModal({
             tipo: 'erro',
             icone: '⚠️',
-            titulo: 'Nao foi possivel adicionar',
+            titulo: 'Não foi possível adicionar',
             mensagem: err.message || 'Erro ao adicionar item.'
           });
         })
@@ -2632,8 +3418,8 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '✍️',
-          titulo: 'Justificativa obrigatoria',
-          mensagem: 'Informe o motivo da remocao do item antes de confirmar.'
+          titulo: 'Justificativa obrigatória',
+          mensagem: 'Informe o motivo da remoção do item antes de confirmar.'
         });
         return;
       }
@@ -2650,6 +3436,7 @@
           if (res && res.mesas) mesas = res.mesas;
           if (res && res.produtos) produtos = res.produtos;
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           renderizarComanda();
           renderizarMesas();
           mostrarAvisoModal({
@@ -2689,8 +3476,8 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '✅',
-          titulo: 'Saldo ja quitado',
-          mensagem: 'Todo o consumo da mesa ja foi pago em parciais. Clique em "Fechar Mesa / Receber" para concluir.'
+          titulo: 'Saldo já quitado',
+          mensagem: 'Todo o consumo da mesa já foi pago em parciais. Clique em "Fechar Mesa / Receber" para concluir.'
         });
         return;
       }
@@ -2704,7 +3491,7 @@
       document.getElementById('modal-parcial-titulo').textContent = 'Pagamento Parcial · Mesa ' + mesaAtual;
       document.getElementById('modal-parcial-saldo-atual').textContent = formatarMoeda(tot.saldo);
       document.getElementById('modal-parcial-consumo-info').textContent =
-        'Consumo bruto: ' + formatarMoeda(tot.bruto) + ' · Ja pago parcial: ' + formatarMoeda(tot.pagoParcial);
+        'Consumo bruto: ' + formatarMoeda(tot.bruto) + ' · Já pago parcial: ' + formatarMoeda(tot.pagoParcial);
       document.getElementById('parcial-cliente-nome').value = '';
       document.getElementById('parcial-valor-pago').value = '';
       document.getElementById('parcial-recebido-mao').value = '';
@@ -2728,8 +3515,14 @@
     function onAlterarPagamentoParcial() {
       var m = mesas[mesaAtual] || { itens: [], pagosParciais: [] };
       var tot = obterTotaisComandaAtual(m);
-      var valPago = parsePrecoBR_(document.getElementById('parcial-valor-pago').value);
-      var recebidoMao = parsePrecoBR_(document.getElementById('parcial-recebido-mao').value);
+
+      var inpPago = document.getElementById('parcial-valor-pago');
+      var inpMao = document.getElementById('parcial-recebido-mao');
+      aplicarMascaraMoedaEmInput_(inpPago);
+      aplicarMascaraMoedaEmInput_(inpMao);
+
+      var valPago = parsePrecoBR_(inpPago.value);
+      var recebidoMao = parsePrecoBR_(inpMao.value);
       var statusBox = document.getElementById('status-acerto-parcial');
       var pixBox = document.getElementById('pix-qr-parcial-container');
 
@@ -2738,7 +3531,7 @@
 
       if (valPago <= 0) {
         statusBox.style.color = 'var(--text-muted)';
-        statusBox.textContent = 'Informe o valor pago pela pessoa que esta saindo.';
+        statusBox.textContent = 'Informe o valor pago pela pessoa que está saindo.';
         return;
       }
 
@@ -2751,19 +3544,22 @@
       var restanteApos = Math.max(0, Number((tot.saldo - valPago).toFixed(2)));
       var trocoTexto = '';
       if (formaPagamentoParcial === 'Dinheiro' && recebidoMao > valPago + 0.009) {
-        trocoTexto = ' · Troco: ' + formatarMoeda(recebidoMao - valPago);
+        trocoTexto = ' · Troco: ' + formatarMoeda(Number((recebidoMao - valPago).toFixed(2)));
       }
 
       statusBox.style.color = 'var(--green)';
-      statusBox.textContent = 'Entra no caixa: ' + formatarMoeda(valPago) + ' · Novo saldo da mesa: ' + formatarMoeda(restanteApos) + trocoTexto;
+      statusBox.textContent =
+        'Entra no caixa: ' + formatarMoeda(valPago) +
+        ' · Novo saldo da mesa: ' + formatarMoeda(restanteApos) +
+        trocoTexto;
     }
 
     function copiarPixParcial() {
       mostrarAvisoModal({
         tipo: 'alerta',
         icone: '🧪',
-        titulo: 'Modo demonstracao',
-        mensagem: 'Geracao e copia de Pix ocultas neste ambiente de demonstracao.'
+        titulo: 'Modo demonstração',
+        mensagem: 'Geração e cópia de Pix ocultas neste ambiente de demonstração.'
       });
     }
 
@@ -2773,16 +3569,21 @@
       if (!m || !m.itens || m.itens.length === 0) return;
       var tot = obterTotaisComandaAtual(m);
 
+      var inpPago = document.getElementById('parcial-valor-pago');
+      var inpMao = document.getElementById('parcial-recebido-mao');
+      aplicarMascaraMoedaEmInput_(inpPago);
+      aplicarMascaraMoedaEmInput_(inpMao);
+
       var nomePag = limparTextoClienteUI(document.getElementById('parcial-cliente-nome').value) || 'Cliente Parcial';
-      var valPago = parsePrecoBR_(document.getElementById('parcial-valor-pago').value);
-      var recMaoRaw = String(document.getElementById('parcial-recebido-mao').value || '').trim();
+      var valPago = parsePrecoBR_(inpPago.value);
+      var recMaoRaw = String(inpMao.value || '').trim();
       var recMao = recMaoRaw !== '' ? parsePrecoBR_(recMaoRaw) : null;
 
       if (valPago <= 0) {
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '💸',
-          titulo: 'Valor obrigatorio',
+          titulo: 'Valor obrigatório',
           mensagem: 'Digite o valor do pagamento parcial.'
         });
         return;
@@ -2793,14 +3594,14 @@
           tipo: 'erro',
           icone: '⚠️',
           titulo: 'Valor acima do saldo',
-          mensagem: 'O pagamento parcial nao pode ultrapassar o saldo restante de ' + formatarMoeda(tot.saldo) + '.'
+          mensagem: 'O pagamento parcial não pode ultrapassar o saldo restante de ' + formatarMoeda(tot.saldo) + '.'
         });
         return;
       }
 
       var op = sessaoAtual ? sessaoAtual.usuario : '';
       var perfil = sessaoAtual ? sessaoAtual.perfil : '';
-      mostrarLoading('Lancando pagamento parcial...');
+      mostrarLoading('Lançando pagamento parcial...');
       google.script.run
         .withSuccessHandler(function(res) {
           esconderLoading();
@@ -2813,7 +3614,7 @@
           var pInfo = (res && res.parcial) ? res.parcial : {};
           var msg = 'Pagador: ' + (pInfo.clientePagador || nomePag) +
                     '\nForma: ' + (pInfo.forma || formaPagamentoParcial) +
-                    '\nValor lancado no caixa: ' + formatarMoeda(pInfo.valorPago !== undefined ? pInfo.valorPago : valPago) +
+                    '\nValor lançado no caixa: ' + formatarMoeda(pInfo.valorPago !== undefined ? pInfo.valorPago : valPago) +
                     (Number(pInfo.troco || 0) > 0 ? '\nTroco: ' + formatarMoeda(pInfo.troco) : '') +
                     '\nSaldo restante na mesa: ' + formatarMoeda(pInfo.saldoRestante !== undefined ? pInfo.saldoRestante : Math.max(0, tot.saldo - valPago));
 
@@ -2845,16 +3646,11 @@
 
     function adicionarLinhaPagamento(tipo, clienteInicial, valorInicial) {
       var containerId = tipo === 'PIX' ? 'lista-pag-pix' : (tipo === 'DINHEIRO' ? 'lista-pag-dinheiro' : 'lista-pag-cartao');
-      var placeholderCliente = tipo === 'PIX' ? 'Quem pagou Pix?' : (tipo === 'DINHEIRO' ? 'Quem pagou Dinheiro?' : 'Quem pagou Cartao?');
+      var placeholderCliente = tipo === 'PIX' ? 'Quem pagou Pix?' : (tipo === 'DINHEIRO' ? 'Quem pagou Dinheiro?' : 'Quem pagou Cartão?');
       var container = document.getElementById(containerId);
       if (!container) return;
 
-      var valFmt = '';
-      if (valorInicial !== undefined && valorInicial !== null && String(valorInicial).trim() !== '') {
-        valFmt = formatarCentavosAoDigitar_(
-          typeof valorInicial === 'number' ? Math.round(valorInicial * 100) : valorInicial
-        );
-      }
+      var valFmt = formatarValorInicialMoeda_(valorInicial);
 
       var idx = container.children.length + 1;
       var div = document.createElement('div');
@@ -2911,7 +3707,7 @@
           tipo: 'alerta',
           icone: '🍽️',
           titulo: 'Mesa vazia',
-          mensagem: 'A mesa nao possui itens para fechar.'
+          mensagem: 'A mesa não possui itens para fechar.'
         });
         return;
       }
@@ -2922,7 +3718,7 @@
       document.getElementById('modal-total-pagar').textContent = formatarMoeda(tot.saldo);
       document.getElementById('modal-fechar-parciais-info').textContent =
         tot.pagoParcial > 0
-          ? ('Consumo bruto: ' + formatarMoeda(tot.bruto) + ' · Ja pago parcial: ' + formatarMoeda(tot.pagoParcial))
+          ? ('Consumo bruto: ' + formatarMoeda(tot.bruto) + ' · Já pago parcial: ' + formatarMoeda(tot.pagoParcial))
           : '';
 
       document.getElementById('lista-pag-pix').innerHTML = '';
@@ -2950,12 +3746,7 @@
       var container = document.getElementById('lista-fiados-fechamento');
       var idx = container.children.length + 1;
 
-      var valFmt = '';
-      if (valorInicial !== undefined && valorInicial !== null && String(valorInicial).trim() !== '') {
-        valFmt = formatarCentavosAoDigitar_(
-          typeof valorInicial === 'number' ? Math.round(valorInicial * 100) : valorInicial
-        );
-      }
+      var valFmt = formatarValorInicialMoeda_(valorInicial);
 
       var div = document.createElement('div');
       div.className = 'fiado-linha-item';
@@ -2966,7 +3757,7 @@
         '</div>' +
         '<div class="form-group" style="margin-bottom:8px;">' +
           '<label style="font-size:0.78rem;">Nome do Cliente</label>' +
-          '<input type="text" class="form-control fiado-cli-input" placeholder="Ex: Joao Silva" value="' + escaparHtml(cliPadrao) + '" oninput="atualizarCalculoFechamento()">' +
+          '<input type="text" class="form-control fiado-cli-input" placeholder="Ex.: João Silva" value="' + escaparHtml(cliPadrao) + '" oninput="atualizarCalculoFechamento()">' +
         '</div>' +
         '<div class="row-2" style="margin-bottom:0;">' +
           '<div class="form-group" style="margin-bottom:0;">' +
@@ -2974,8 +3765,8 @@
             '<input type="text" inputmode="numeric" class="form-control fiado-val-input campo-moeda" placeholder="0,00" value="' + escaparHtml(valFmt) + '">' +
           '</div>' +
           '<div class="form-group" style="margin-bottom:0;">' +
-            '<label style="font-size:0.78rem;">Observacao (opcional)</label>' +
-            '<input type="text" class="form-control fiado-obs-input" placeholder="Ex: Paga sexta" value="' + escaparHtml(obsInicial || '') + '">' +
+            '<label style="font-size:0.78rem;">Observação (opcional)</label>' +
+            '<input type="text" class="form-control fiado-obs-input" placeholder="Ex.: Paga sexta" value="' + escaparHtml(obsInicial || '') + '">' +
           '</div>' +
         '</div>';
 
@@ -3034,7 +3825,10 @@
       if (pixBox) pixBox.style.display = 'none';
 
       var statusEl = document.getElementById('status-acerto-mesa');
-      if (falta > 0.009) {
+      if (totalFiado > totalMesa + 0.009) {
+        statusEl.style.color = 'var(--red)';
+        statusEl.textContent = 'Fiado excede o saldo da mesa (' + formatarMoeda(totalMesa) + ').';
+      } else if (falta > 0.009) {
         statusEl.style.color = 'var(--red)';
         statusEl.textContent = 'Falta cobrir: ' + formatarMoeda(falta);
       } else if (troco > 0.009) {
@@ -3072,8 +3866,8 @@
           mostrarAvisoModal({
             tipo: 'alerta',
             icone: '📒',
-            titulo: 'Nome obrigatorio no fiado',
-            mensagem: 'Informe o nome do cliente para o lancamento no fiado.'
+            titulo: 'Nome obrigatório no fiado',
+            mensagem: 'Informe o nome do cliente para o lançamento no fiado.'
           });
           return;
         }
@@ -3087,9 +3881,22 @@
         }
       }
 
+      if (totalFiado > totalMesa + 0.009) {
+        mostrarAvisoModal({
+          tipo: 'erro',
+          icone: '📒',
+          titulo: 'Fiado acima do saldo',
+          mensagem: 'O valor total em fiado (' + formatarMoeda(totalFiado) + ') não pode ultrapassar o saldo da mesa (' + formatarMoeda(totalMesa) + ').'
+        });
+        return;
+      }
+
       var pagosSemDinheiro = Number((pix + cartao + totalFiado).toFixed(2));
       var dinheiroNecessario = Math.max(0, Number((totalMesa - pagosSemDinheiro).toFixed(2)));
       var dinheiroEfetivo = Math.min(dinheiroEntregue, dinheiroNecessario);
+      var troco = dinheiroEntregue > dinheiroNecessario + 0.009
+        ? Number((dinheiroEntregue - dinheiroNecessario).toFixed(2))
+        : 0;
       var totalCoberto = Number((pix + dinheiroEfetivo + cartao + totalFiado).toFixed(2));
 
       if (totalCoberto + 0.009 < totalMesa) {
@@ -3113,8 +3920,15 @@
           if (res && res.produtos) produtos = res.produtos;
           delete atendentesPorMesa[mesaAtual];
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           fecharModal('modal-fechar');
-          exibirResumoVenda(res && res.resumo ? res.resumo : null);
+          var resumoFinal = (res && res.resumo) ? res.resumo : null;
+          if (resumoFinal) {
+            if (resumoFinal.dinheiroEntregue === undefined) resumoFinal.dinheiroEntregue = dinheiroEntregue;
+            if (resumoFinal.dinheiroLiquido === undefined) resumoFinal.dinheiroLiquido = dinheiroEfetivo;
+            if (resumoFinal.troco === undefined) resumoFinal.troco = troco;
+          }
+          exibirResumoVenda(resumoFinal);
         })
         .withFailureHandler(function(err) {
           esconderLoading();
@@ -3128,6 +3942,9 @@
         .fecharMesaDividida(mesaAtual, {
           pix: pix,
           dinheiro: dinheiroEntregue,
+          dinheiroEntregue: dinheiroEntregue,
+          dinheiroLiquido: dinheiroEfetivo,
+          troco: troco,
           cartao: cartao,
           fiados: fiadosValidos,
           clienteMesa: limparTextoClienteUI(m.cliente),
@@ -3162,8 +3979,19 @@
       linhas.push('SALDO FECHADO: ' + formatarMoeda(resumo.total));
 
       if (Number(resumo.pix || 0) > 0) linhas.push('Pix: ' + formatarMoeda(resumo.pix));
-      if (Number(resumo.dinheiro || 0) > 0) linhas.push('Dinheiro: ' + formatarMoeda(resumo.dinheiro));
-      if (Number(resumo.troco || 0) > 0) linhas.push('Troco: ' + formatarMoeda(resumo.troco));
+
+      var trocoNum = Number(resumo.troco || 0);
+      var dinLiquido = Number(resumo.dinheiroLiquido !== undefined ? resumo.dinheiroLiquido : (resumo.dinheiro || 0));
+      var dinEntregue = Number(resumo.dinheiroEntregue !== undefined ? resumo.dinheiroEntregue : (dinLiquido + trocoNum));
+
+      if (trocoNum > 0.009) {
+        linhas.push('Dinheiro recebido: ' + formatarMoeda(dinEntregue));
+        linhas.push('Dinheiro (venda): ' + formatarMoeda(dinLiquido > 0 ? dinLiquido : resumo.dinheiro));
+        linhas.push('Troco: ' + formatarMoeda(trocoNum));
+      } else if (Number(resumo.dinheiro || 0) > 0) {
+        linhas.push('Dinheiro: ' + formatarMoeda(resumo.dinheiro));
+      }
+
       if (Number(resumo.cartao || 0) > 0) linhas.push('Cartão: ' + formatarMoeda(resumo.cartao));
 
       if (Array.isArray(resumo.fiados) && resumo.fiados.length > 0) {
@@ -3262,7 +4090,7 @@
             '<div>' +
               '<div class="fiado-cliente">' + escaparHtml(f.cliente) + '</div>' +
               '<div class="fiado-meta">Mesa ' + escaparHtml(f.mesa) + ' · ' + escaparHtml(f.data) + ' ' + escaparHtml(f.hora) + '</div>' +
-              (f.observacao ? '<div class="fiado-obs-tag">Obs: ' + escaparHtml(f.observacao) + '</div>' : '') +
+              (f.observacao ? '<div class="fiado-obs-tag">Obs.: ' + escaparHtml(f.observacao) + '</div>' : '') +
             '</div>' +
             '<div class="fiado-valor">' + formatarMoeda(f.total) + '</div>' +
           '</div>' +
@@ -3294,7 +4122,7 @@
       document.getElementById('quitar-fiado-valor').textContent = formatarMoeda(saldoFiadoSelecionado);
 
       var inpVal = document.getElementById('valor-abatimento-fiado');
-      inpVal.value = quitarTotal ? saldoFiadoSelecionado.toFixed(2).replace('.', ',') : '';
+      inpVal.value = quitarTotal ? formatarValorInicialMoeda_(saldoFiadoSelecionado) : '';
       inpVal.readOnly = Boolean(quitarTotal);
 
       onAlterarValorAbateFiado();
@@ -3311,7 +4139,11 @@
     }
 
     function onAlterarValorAbateFiado() {
-      var val = parsePrecoBR_(document.getElementById('valor-abatimento-fiado').value);
+      var inpVal = document.getElementById('valor-abatimento-fiado');
+      if (inpVal && !inpVal.readOnly) {
+        aplicarMascaraMoedaEmInput_(inpVal);
+      }
+      var val = parsePrecoBR_(inpVal ? inpVal.value : 0);
       var rest = Math.max(0, Number((saldoFiadoSelecionado - val).toFixed(2)));
       var prevEl = document.getElementById('preview-restante-fiado');
       var pixBox = document.getElementById('pix-qr-fiado-container');
@@ -3321,7 +4153,7 @@
         prevEl.textContent = 'Valor acima do saldo devedor (' + formatarMoeda(saldoFiadoSelecionado) + ').';
       } else if (val > 0) {
         prevEl.style.color = rest <= 0.009 ? 'var(--green)' : 'var(--orange)';
-        prevEl.textContent = rest <= 0.009 ? 'Quitara o saldo integralmente.' : ('Saldo restante apos pagamento: ' + formatarMoeda(rest));
+        prevEl.textContent = rest <= 0.009 ? 'Quitará o saldo integralmente.' : ('Saldo restante após pagamento: ' + formatarMoeda(rest));
       } else {
         prevEl.style.color = 'var(--text-muted)';
         prevEl.textContent = '';
@@ -3335,8 +4167,8 @@
       mostrarAvisoModal({
         tipo: 'alerta',
         icone: '🧪',
-        titulo: 'Modo demonstracao',
-        mensagem: 'Geracao e copia de Pix ocultas neste ambiente de demonstracao.'
+        titulo: 'Modo demonstração',
+        mensagem: 'Geração e cópia de Pix ocultas neste ambiente de demonstração.'
       });
     }
 
@@ -3357,7 +4189,7 @@
           tipo: 'erro',
           icone: '⚠️',
           titulo: 'Valor excede o saldo',
-          mensagem: 'O valor informado e maior que o saldo devedor de ' + formatarMoeda(saldoFiadoSelecionado) + '.'
+          mensagem: 'O valor informado é maior que o saldo devedor de ' + formatarMoeda(saldoFiadoSelecionado) + '.'
         });
         return;
       }
@@ -3375,7 +4207,7 @@
             tipo: 'sucesso',
             icone: '✅',
             titulo: 'Pagamento registrado',
-            mensagem: 'Valor recebido (' + formatarMoeda(val) + ' em ' + formaPagamentoQuitacao + ') lancado no caixa.'
+            mensagem: 'Valor recebido (' + formatarMoeda(val) + ' em ' + formaPagamentoQuitacao + ') lançado no caixa.'
           });
         })
         .withFailureHandler(function(err) {
@@ -3466,11 +4298,11 @@
               (isCrit ? '<span class="badge-status badge-critico">' + (est <= 0 ? 'ZERADO' : 'BAIXO') + '</span>' : '') +
             '</div>' +
             '<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">' +
-              escaparHtml(p.categoria || 'Cardápio') + ' · ' + formatarMoeda(p.preco) + ' · Min: ' + min +
+              escaparHtml(p.categoria || 'Cardápio') + ' · ' + formatarMoeda(p.preco) + ' · Mín.: ' + min +
             '</div>' +
             '<div style="font-size:0.82rem; margin-top:4px; font-weight:700;">' +
-              'Fisico: <span style="color:var(--gold);">' + est + ' un</span> · ' +
-              'Disponivel: <span style="color:var(--green);">' + disp + ' un</span>' +
+              'Físico: <span style="color:var(--gold);">' + est + ' un</span> · ' +
+              'Disponível: <span style="color:var(--green);">' + disp + ' un</span>' +
               (res > 0 ? ' <span style="color:var(--orange);">(Em mesas: ' + res + ')</span>' : '') +
             '</div>' +
           '</div>' +
@@ -3492,7 +4324,7 @@
       document.getElementById('edit-prod-id').value = p.id;
       document.getElementById('edit-prod-nome').value = p.nome || '';
       document.getElementById('edit-prod-categoria').value = p.categoria || 'Cardápio';
-      document.getElementById('edit-prod-preco').value = Number(p.preco || 0).toFixed(2).replace('.', ',');
+      document.getElementById('edit-prod-preco').value = formatarValorInicialMoeda_(p.preco || 0);
       document.getElementById('edit-prod-minimo').value = Number(p.estoqueMinimo !== undefined ? p.estoqueMinimo : 5);
       abrirModal('modal-editar-produto');
     }
@@ -3510,8 +4342,8 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '🏷️',
-          titulo: 'Nome obrigatorio',
-          mensagem: 'Informe o nome / descricao do produto.'
+          titulo: 'Nome obrigatório',
+          mensagem: 'Informe o nome / descrição do produto.'
         });
         return;
       }
@@ -3519,7 +4351,7 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '📂',
-          titulo: 'Categoria obrigatoria',
+          titulo: 'Categoria obrigatória',
           mensagem: 'Informe a categoria do produto.'
         });
         return;
@@ -3528,14 +4360,14 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '💲',
-          titulo: 'Preco invalido',
-          mensagem: 'Informe um preco maior que zero (ex: 7,50).'
+          titulo: 'Preço inválido',
+          mensagem: 'Informe um preço maior que zero (ex.: 7,50).'
         });
         return;
       }
 
       var op = sessaoAtual ? sessaoAtual.usuario : '';
-      mostrarLoading('Salvando alteracoes...');
+      mostrarLoading('Salvando alterações...');
       google.script.run
         .withSuccessHandler(function(listaAtualizada) {
           esconderLoading();
@@ -3543,6 +4375,7 @@
           fecharModal('modal-editar-produto');
           produtoEdicaoSelecionadoId = null;
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           renderizarEstoque();
           mostrarAvisoModal({
             tipo: 'sucesso',
@@ -3557,7 +4390,7 @@
             tipo: 'erro',
             icone: '⚠️',
             titulo: 'Erro ao editar',
-            mensagem: err.message || 'Falha ao salvar alteracoes do produto.'
+            mensagem: err.message || 'Falha ao salvar alterações do produto.'
           });
         })
         .editarProdutoSistema({
@@ -3590,11 +4423,12 @@
               esconderLoading();
               produtos = Array.isArray(listaAtualizada) ? listaAtualizada : produtos;
               preencherSelectProdutos();
+              preencherSelectProdutosExpress();
               renderizarEstoque();
               mostrarAvisoModal({
                 tipo: 'sucesso',
                 icone: '🗑️',
-                titulo: 'Produto excluido',
+                titulo: 'Produto excluído',
                 mensagem: 'O produto "' + p.nome + '" foi removido.'
               });
             })
@@ -3603,7 +4437,7 @@
               mostrarAvisoModal({
                 tipo: 'erro',
                 icone: '⚠️',
-                titulo: 'Nao foi possivel excluir',
+                titulo: 'Não foi possível excluir',
                 mensagem: err.message || 'Falha ao excluir produto.'
               });
             })
@@ -3619,7 +4453,7 @@
       produtoEstoqueSelecionadoId = p.id;
       document.getElementById('titulo-modal-estoque').textContent = 'Estoque · ' + p.nome;
       document.getElementById('info-prod-estoque').textContent =
-        'Saldo fisico atual: ' + (p.estoque || 0) + ' un · Minimo: ' + (p.estoqueMinimo || 5) + ' un';
+        'Saldo físico atual: ' + (p.estoque || 0) + ' un · Mínimo: ' + (p.estoqueMinimo || 5) + ' un';
       document.getElementById('est-tipo-mov').value = 'ENTRADA';
       document.getElementById('est-qtd-mov').value = '';
       document.getElementById('est-obs-mov').value = '';
@@ -3637,8 +4471,8 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '📦',
-          titulo: 'Quantidade invalida',
-          mensagem: 'Informe uma quantidade valida.'
+          titulo: 'Quantidade inválida',
+          mensagem: 'Informe uma quantidade válida.'
         });
         return;
       }
@@ -3651,12 +4485,13 @@
           produtos = Array.isArray(listaAtualizada) ? listaAtualizada : produtos;
           fecharModal('modal-mov-estoque');
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           renderizarEstoque();
           mostrarAvisoModal({
             tipo: 'sucesso',
             icone: '📦',
             titulo: 'Estoque atualizado',
-            mensagem: 'Movimentacao registrada com sucesso.'
+            mensagem: 'Movimentação registrada com sucesso.'
           });
         })
         .withFailureHandler(function(err) {
@@ -3693,7 +4528,7 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '🏷️',
-          titulo: 'Nome obrigatorio',
+          titulo: 'Nome obrigatório',
           mensagem: 'Informe o nome do produto.'
         });
         return;
@@ -3702,7 +4537,7 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '📂',
-          titulo: 'Categoria obrigatoria',
+          titulo: 'Categoria obrigatória',
           mensagem: 'Selecione ou digite a categoria do produto.'
         });
         return;
@@ -3711,8 +4546,8 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '💲',
-          titulo: 'Preco invalido',
-          mensagem: 'Informe um preco de venda maior que zero (ex: 7,50).'
+          titulo: 'Preço inválido',
+          mensagem: 'Informe um preço de venda maior que zero (ex.: 7,50).'
         });
         return;
       }
@@ -3724,6 +4559,7 @@
           esconderLoading();
           produtos = Array.isArray(lista) ? lista : produtos;
           preencherSelectProdutos();
+          preencherSelectProdutosExpress();
           document.getElementById('prod-nome').value = '';
           document.getElementById('prod-categoria-custom').value = '';
           document.getElementById('prod-preco').value = '';
@@ -3733,7 +4569,7 @@
             tipo: 'sucesso',
             icone: '✅',
             titulo: 'Produto cadastrado',
-            mensagem: '"' + nome + '" adicionado ao cardapio e ao estoque.'
+            mensagem: '"' + nome + '" adicionado ao cardápio e ao estoque.'
           });
         })
         .withFailureHandler(function(err) {
@@ -3755,10 +4591,15 @@
       google.script.run
         .withSuccessHandler(function(res) {
           var r = res || {};
+          var dinheiroDia = Number(r.dinheiro || 0);
+          var pixDia = Number(r.pix || 0);
+          var cartaoDia = Number(r.cartao || 0);
+
           document.getElementById('caixa-data').textContent = r.data || '--/--/----';
-          document.getElementById('caixa-dinheiro').textContent = formatarMoeda(r.dinheiro || 0);
-          document.getElementById('caixa-pix').textContent = formatarMoeda(r.pix || 0);
-          document.getElementById('caixa-cartao').textContent = formatarMoeda(r.cartao || 0);
+          document.getElementById('caixa-dinheiro-dia-sub').textContent = 'Dia: ' + formatarMoeda(dinheiroDia);
+          document.getElementById('caixa-dinheiro').textContent = 'Fechado';
+          document.getElementById('caixa-pix').textContent = formatarMoeda(pixDia);
+          document.getElementById('caixa-cartao').textContent = formatarMoeda(cartaoDia);
           document.getElementById('caixa-qtd').textContent = String(r.qtdVendas || 0);
           document.getElementById('caixa-total-dia').textContent = formatarMoeda(r.totalDia || 0);
 
@@ -3768,15 +4609,47 @@
               caixaStatusAtual = status || caixaStatusAtual;
               atualizarBadgeCaixaUI();
               var infoEl = document.getElementById('caixa-sessao-info');
+              var sangEl = document.getElementById('caixa-sangrias-turno');
+              var supEl = document.getElementById('caixa-suprimentos-turno');
+              var saldoEspEl = document.getElementById('caixa-saldo-esperado-turno');
+              var movsEl = document.getElementById('caixa-movimentos-sessao');
               var histEl = document.getElementById('caixa-historico-sessoes');
+              var dinCardEl = document.getElementById('caixa-dinheiro');
+
               if (status && status.aberto && status.sessao) {
-                infoEl.textContent = 'Sessao aberta: ' + status.sessao.idSessao + ' · Fundo: ' + formatarMoeda(status.sessao.fundoInicial || 0) + ' · Operador: ' + status.sessao.operadorAbertura;
+                var rt = status.resumoTurno || {};
+                var dinSessao = Number(rt.dinheiro || 0);
+                infoEl.textContent = 'Sessão aberta: ' + status.sessao.idSessao + ' · Fundo: ' + formatarMoeda(status.sessao.fundoInicial || 0) + ' · Operador: ' + status.sessao.operadorAbertura;
+                dinCardEl.textContent = formatarMoeda(dinSessao);
+                sangEl.textContent = formatarMoeda(rt.sangrias || 0);
+                supEl.textContent = formatarMoeda(rt.suprimentos || 0);
+                saldoEspEl.textContent = formatarMoeda(rt.saldoEsperadoDinheiro || 0);
+
+                var movs = Array.isArray(rt.movimentos) ? rt.movimentos : [];
+                if (movs.length === 0) {
+                  movsEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">Nenhuma sangria ou suprimento nesta sessão.</div>';
+                } else {
+                  movsEl.innerHTML = movs.map(function(mv) {
+                    var isSang = String(mv.tipo || '').toUpperCase() === 'SANGRIA';
+                    return '<div class="relatorio-item"><div>' +
+                      '<strong>' + (isSang ? 'Sangria' : 'Suprimento') + '</strong>' +
+                      '<span class="badge-status ' + (isSang ? 'badge-aberto' : 'badge-pago') + '">' + escaparHtml(mv.id) + '</span>' +
+                      '<div style="font-size:0.75rem; color:var(--text-muted);">' + escaparHtml(mv.hora) + ' · ' + escaparHtml(mv.operador) + ' · ' + escaparHtml(mv.motivo) + '</div></div>' +
+                      '<strong style="color:' + (isSang ? 'var(--red)' : 'var(--blue)') + ';">' + (isSang ? '- ' : '+ ') + formatarMoeda(mv.valor) + '</strong></div>';
+                  }).join('');
+                }
               } else {
-                infoEl.textContent = 'Nenhuma sessao aberta no momento.';
+                infoEl.textContent = 'Nenhuma sessão aberta no momento.';
+                dinCardEl.textContent = 'Fechado';
+                sangEl.textContent = formatarMoeda(0);
+                supEl.textContent = formatarMoeda(0);
+                saldoEspEl.textContent = '—';
+                movsEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">Abra uma sessão para registrar sangrias ou suprimentos.</div>';
               }
+
               var hist = (status && Array.isArray(status.historico)) ? status.historico : [];
               if (hist.length === 0) {
-                histEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">Nenhuma sessao registrada.</div>';
+                histEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem;">Nenhuma sessão registrada.</div>';
               } else {
                 histEl.innerHTML = hist.map(function(h) {
                   var isAb = String(h.status || '').toUpperCase() === 'ABERTO';
@@ -3816,7 +4689,7 @@
         }
       }
 
-      mostrarLoading('Gerando relatorio...');
+      mostrarLoading('Gerando relatório...');
       google.script.run
         .withSuccessHandler(function(res) {
           esconderLoading();
@@ -3829,7 +4702,7 @@
           } else if (filtroRelatorioAtual === 'DATA' && paramData) {
             labelEl.textContent = 'Data: ' + paramData;
           } else {
-            labelEl.textContent = 'Todo o Periodo';
+            labelEl.textContent = 'Todo o Período';
           }
 
           var tv = res.tiposVenda || {};
@@ -3858,8 +4731,8 @@
           mostrarAvisoModal({
             tipo: 'erro',
             icone: '⚠️',
-            titulo: 'Erro no relatorio',
-            mensagem: err.message || 'Falha ao carregar relatorio.'
+            titulo: 'Erro no relatório',
+            mensagem: err.message || 'Falha ao carregar relatório.'
           });
         })
         .obterRelatorioGeral(paramData);
@@ -3928,7 +4801,7 @@
 
       document.getElementById('rel-fiados-soma-filtrada').textContent = formatarMoeda(somaAbertos);
       document.getElementById('rel-fiados-detalhe-soma').textContent =
-        stFiltro === 'ABERTO' ? 'Apenas valores em aberto (a receber)' : 'Soma exibe apenas o que ainda esta em aberto';
+        stFiltro === 'ABERTO' ? 'Apenas valores em aberto (a receber)' : 'Soma exibe apenas o que ainda está em aberto';
 
       var listaEl = document.getElementById('relatorio-lista-fiados');
       listaEl.innerHTML = '';
@@ -3993,7 +4866,7 @@
       listaEl.innerHTML = '';
 
       if (filtrados.length === 0) {
-        listaEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem; padding:8px 0;">Nenhum lancamento no caixa para este filtro.</div>';
+        listaEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem; padding:8px 0;">Nenhum lançamento no caixa para este filtro.</div>';
         return;
       }
 
@@ -4012,7 +4885,7 @@
     }
 
     function carregarUsuarios() {
-      mostrarLoading('Carregando usuarios...');
+      mostrarLoading('Carregando usuários...');
       google.script.run
         .withSuccessHandler(function(lista) {
           esconderLoading();
@@ -4024,8 +4897,8 @@
           mostrarAvisoModal({
             tipo: 'erro',
             icone: '⚠️',
-            titulo: 'Erro ao listar usuarios',
-            mensagem: err.message || 'Falha ao carregar usuarios.'
+            titulo: 'Erro ao listar usuários',
+            mensagem: err.message || 'Falha ao carregar usuários.'
           });
         })
         .listarUsuariosSistema();
@@ -4061,14 +4934,14 @@
         mostrarAvisoModal({
           tipo: 'alerta',
           icone: '🔐',
-          titulo: 'Campos obrigatorios',
-          mensagem: 'Preencha login e senha do usuario.'
+          titulo: 'Campos obrigatórios',
+          mensagem: 'Preencha login e senha do usuário.'
         });
         return;
       }
 
       var op = sessaoAtual ? sessaoAtual.usuario : '';
-      mostrarLoading('Salvando usuario...');
+      mostrarLoading('Salvando usuário...');
       google.script.run
         .withSuccessHandler(function(lista) {
           esconderLoading();
@@ -4078,8 +4951,8 @@
           mostrarAvisoModal({
             tipo: 'sucesso',
             icone: '✅',
-            titulo: 'Usuario salvo',
-            mensagem: 'Permissoes atualizadas com sucesso.'
+            titulo: 'Usuário salvo',
+            mensagem: 'Permissões atualizadas com sucesso.'
           });
         })
         .withFailureHandler(function(err) {
@@ -4087,8 +4960,8 @@
           mostrarAvisoModal({
             tipo: 'erro',
             icone: '⚠️',
-            titulo: 'Erro ao salvar usuario',
-            mensagem: err.message || 'Falha ao salvar usuario.'
+            titulo: 'Erro ao salvar usuário',
+            mensagem: err.message || 'Falha ao salvar usuário.'
           });
         })
         .salvarUsuarioSistema({ id: id, usuario: usuario, senha: senha, perfil: perfil, ativo: ativo }, op, CODIGO_CLIENTE_DEMO);
@@ -4097,7 +4970,7 @@
     function excluirUsuarioForm(id) {
       if (bloquearAcaoSeTesteEncerrado()) return;
       var op = sessaoAtual ? sessaoAtual.usuario : '';
-      mostrarLoading('Excluindo usuario...');
+      mostrarLoading('Excluindo usuário...');
       google.script.run
         .withSuccessHandler(function(lista) {
           esconderLoading();
@@ -4110,7 +4983,7 @@
             tipo: 'erro',
             icone: '⚠️',
             titulo: 'Erro ao excluir',
-            mensagem: err.message || 'Falha ao excluir usuario.'
+            mensagem: err.message || 'Falha ao excluir usuário.'
           });
         })
         .excluirUsuarioSistema(id, op, CODIGO_CLIENTE_DEMO);
@@ -4121,7 +4994,7 @@
       container.innerHTML = '';
 
       if (!usuariosCache || usuariosCache.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem;">Nenhum usuario cadastrado.</div>';
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem;">Nenhum usuário cadastrado.</div>';
         return;
       }
 
@@ -4150,8 +5023,8 @@
       mostrarAvisoModal({
         tipo: 'alerta',
         icone: '🧪',
-        titulo: 'Modo demonstracao',
-        mensagem: 'Geracao e copia de Pix ocultas neste ambiente de demonstracao.'
+        titulo: 'Modo demonstração',
+        mensagem: 'Geração e cópia de Pix ocultas neste ambiente de demonstração.'
       });
     }
 
@@ -4161,7 +5034,12 @@
         if (el && el.classList && el.classList.contains('campo-moeda')) {
           aplicarMascaraMoedaEmInput_(el);
           if (el.id === 'fechar-caixa-contado') {
+            el.dataset.editadoManual = '1';
             atualizarDiferencaFecharCaixa();
+          } else if (el.id === 'parcial-valor-pago' || el.id === 'parcial-recebido-mao') {
+            onAlterarPagamentoParcial();
+          } else if (el.id === 'express-pix' || el.id === 'express-dinheiro' || el.id === 'express-cartao') {
+            atualizarCalculoVendaExpress();
           } else if (el.closest && el.closest('#modal-fechar')) {
             atualizarCalculoFechamento();
           }
