@@ -23,10 +23,17 @@
 </head>
 <body>
   <iframe
-    src="https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec"
+    id="pdvFrame"
     allow="clipboard-write; fullscreen"
     referrerpolicy="strict-origin-when-cross-origin"
     title="PDV - DEMONSTRAÇÃO">
   </iframe>
+  <script>
+    const baseExec = "https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec";
+    const params = new URLSearchParams(window.location.search);
+    const cliente = params.get("cliente") || params.get("codigo") || params.get("token") || "";
+    const urlFinal = cliente ? `${baseExec}?cliente=${encodeURIComponent(cliente)}` : baseExec;
+    document.getElementById("pdvFrame").src = urlFinal;
+  </script>
 </body>
 </html>
