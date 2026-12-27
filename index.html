@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PDV - DEMONSTRAÇÃO</title>
   <style>
+    :root {
+      color-scheme: dark;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -24,16 +27,28 @@
 <body>
   <iframe
     id="pdvFrame"
-    allow="clipboard-write; fullscreen"
+    allow="clipboard-read; clipboard-write; fullscreen"
     referrerpolicy="strict-origin-when-cross-origin"
     title="PDV - DEMONSTRAÇÃO">
   </iframe>
   <script>
-    const baseExec = "https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec";
-    const params = new URLSearchParams(window.location.search);
-    const cliente = params.get("cliente") || params.get("codigo") || params.get("token") || "";
-    const urlFinal = cliente ? `${baseExec}?cliente=${encodeURIComponent(cliente)}` : baseExec;
-    document.getElementById("pdvFrame").src = urlFinal;
+    (function () {
+      const baseExec = "https://script.google.com/macros/s/AKfycbwjMgamaXrZ2u-WrY8pRElxNodj9a5SA-b4znRKiviO1YEf8qtta2sVSxr9noAt28okJA/exec";
+      const params = new URLSearchParams(window.location.search);
+      const cliente = (
+        params.get("cliente") ||
+        params.get("codigo") ||
+        params.get("token") ||
+        ""
+      ).trim();
+
+      const separador = baseExec.indexOf("?") === -1 ? "?" : "&";
+      const urlFinal = cliente
+        ? `${baseExec}${separador}cliente=${encodeURIComponent(cliente)}`
+        : baseExec;
+
+      document.getElementById("pdvFrame").src = urlFinal;
+    })();
   </script>
 </body>
 </html>
