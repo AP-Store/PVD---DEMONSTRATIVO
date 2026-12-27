@@ -2,10 +2,10 @@
   "name": "PDV - DEMONSTRAÇÃO",
   "short_name": "PDV Demo",
   "description": "Sistema de Ponto de Venda, Mesas, Caixa, Fiado e Estoque - AP Store",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#f59e0b",
   "icons": [
@@ -19,7 +19,7 @@
       "src": "./APStore.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
